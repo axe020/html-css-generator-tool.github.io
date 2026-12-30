@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Border Radius Generator</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../generator.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-button">
+                <span class="material-icons">arrow_back</span>
+                Back to Tools
+            </a>
+            <h1>CSS Border Radius Generator</h1>
+            <p class="subtitle">Round corners your way, or make organic blob shapes</p>
+            <button id="howToUse" class="help-button">
+                <span class="material-icons">help_outline</span>
+                How to Use
+            </button>
+        </header>
+
+        <div class="generator">
+            <div class="controls">
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">auto_awesome</span>
+                        Presets
+                    </h3>
+                    <div id="presets" class="presets"></div>
+                </div>
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">category</span>
+                        Shape
+                    </h3>
+                    <select id="mode" aria-label="Shape">
+                        <option value="corners">Rounded corners</option>
+                        <option value="blob">Blob</option>
+                    </select>
+                </div>
+                <div class="control-group" id="cornerControls">
+                    <h3>
+                        <span class="material-icons">rounded_corner</span>
+                        Corners
+                    </h3>
+                    <div class="control-item">
+                        <label for="unit">Unit</label>
+                        <select id="unit">
+                            <option value="px">Pixels (px)</option>
+                            <option value="%">Percent (%)</option>
+                        </select>
+                    </div>
+                    <div class="option">
+                        <label for="linkCorners">Same for all corners</label>
+                        <input type="checkbox" id="linkCorners">
+                    </div>
+                    <div class="slider">
+                        <label for="topLeft">Top left</label>
+                        <input type="number" id="topLeft" data-field="topLeft" min="0" max="150">
+                        <input type="range" data-field="topLeft" min="0" max="150" aria-label="Top left">
+                    </div>
+                    <div class="slider">
+                        <label for="topRight">Top right</label>
+                        <input type="number" id="topRight" data-field="topRight" min="0" max="150">
+                        <input type="range" data-field="topRight" min="0" max="150" aria-label="Top right">
+                    </div>
+                    <div class="slider">
+                        <label for="bottomRight">Bottom right</label>
+                        <input type="number" id="bottomRight" data-field="bottomRight" min="0" max="150">
+                        <input type="range" data-field="bottomRight" min="0" max="150" aria-label="Bottom right">
+                    </div>
+                    <div class="slider">
+                        <label for="bottomLeft">Bottom left</label>
+                        <input type="number" id="bottomLeft" data-field="bottomLeft" min="0" max="150">
+                        <input type="range" data-field="bottomLeft" min="0" max="150" aria-label="Bottom left">
+                    </div>
+                </div>
+                <div class="control-group" id="blobControls">
+                    <h3>
+                        <span class="material-icons">bubble_chart</span>
+                        Blob
+                    </h3>
+                    <div class="slider">
+                        <label for="top">Top (%)</label>
+                        <input type="number" id="top" data-field="top" min="0" max="100">
+                        <input type="range" data-field="top" min="0" max="100" aria-label="Top">
+                    </div>
+                    <div class="slider">
+                        <label for="right">Right (%)</label>
+                        <input type="number" id="right" data-field="right" min="0" max="100">
+                        <input type="range" data-field="right" min="0" max="100" aria-label="Right">
+                    </div>
+                    <div class="slider">
+                        <label for="bottom">Bottom (%)</label>
+                        <input type="number" id="bottom" data-field="bottom" min="0" max="100">
+                        <input type="range" data-field="bottom" min="0" max="100" aria-label="Bottom">
+                    </div>
+                    <div class="slider">
+                        <label for="left">Left (%)</label>
+                        <input type="number" id="left" data-field="left" min="0" max="100">
+                        <input type="range" data-field="left" min="0" max="100" aria-label="Left">
+                    </div>
+                    <button id="randomBlob" class="btn-secondary">
+                        <span class="material-icons">shuffle</span>
+                        Random Blob
+                    </button>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h3>Preview</h3>
+                <div class="preview-container">
+                    <div id="previewBox" class="preview-box"></div>
+                </div>
+                <div class="preview-options">
+                    <div class="option">
+                        <label for="boxColor">Color</label>
+                        <input type="color" id="boxColor" value="#6200ee">
+                    </div>
+                    <div class="option">
+                        <label for="boxWidth">Width</label>
+                        <input type="range" id="boxWidth" min="100" max="400" value="240">
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-section">
+                <div class="code-tabs">
+                    <button class="tab-button active" data-tab="css">
+                        <span class="material-icons">css</span>
+                        CSS
+                    </button>
+                    <button class="tab-button" data-tab="scss">
+                        <span class="material-icons">data_object</span>
+                        SCSS
+                    </button>
+                    <button class="tab-button" data-tab="tailwind">
+                        <span class="material-icons">code</span>
+                        Tailwind
+                    </button>
+                </div>
+                <div class="code-container">
+                    <div class="code-pane active" id="cssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="scssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="tailwindCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <button id="copyCode" class="copy-button">
+                        <span class="material-icons">content_copy</span>
+                        Copy Code
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <span class="material-icons">school</span>
+                    How to Use Border Radius Generator
+                </h2>
+                <button class="close-button" aria-label="Close">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <section>
+                    <h3>1. Start from a Preset</h3>
+                    <p>Pick a preset, or choose rounded corners or a blob yourself.</p>
+                </section>
+                <section>
+                    <h3>2. Adjust the Corners</h3>
+                    <p>Set each corner on its own, or turn on Same for all corners to change them together.</p>
+                </section>
+                <section>
+                    <h3>3. Make a Blob</h3>
+                    <p>Choose Blob and move the sliders to change where the curves meet, or click Random Blob for a new shape.</p>
+                </section>
+                <section>
+                    <h3>4. Get the Code</h3>
+                    <p>Copy the CSS, SCSS or Tailwind code. The color and width settings only change the preview.</p>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="snackbar"></div>
+    <script src="../css-tools.js"></script>
+    <script src="../generator.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -78,6 +78,24 @@ A collection of modern, interactive tools to help you generate CSS code for comm
 - Real-time preview with adjustable box and background
 - Generated CSS, SCSS and Tailwind code
 
+### 9. Border Radius Generator
+- Separate or linked corners, in pixels or percent
+- Blob shapes with a random blob button
+- Presets: Rounded, Circle, Leaf, Tab and Speech Bubble
+- Generated CSS, SCSS and Tailwind code
+
+### 10. Palette & Contrast Checker
+- Shades from 50 to 900 from one base color
+- Complementary, analogous, triadic and tetradic schemes
+- WCAG contrast ratio with AA and AAA results
+- Generated CSS variables, SCSS variables and Tailwind config
+
+### 11. Clamp Calculator
+- Fluid font size, padding, margin and gap
+- Preview at any screen width
+- Warning when text may be hard to zoom
+- Generated CSS, SCSS and Tailwind code
+
 ## ✨ Features
 
 - **Visual Builders**: Drag-and-drop interface for creating layouts
@@ -134,6 +152,9 @@ cd css-generators
 - CSS Converter: `/converter/index.html`
 - HTML5 Boilerplate Generator: `/boilerplate/index.html`
 - Box Shadow Generator: `/box-shadow/index.html`
+- Border Radius Generator: `/border-radius/index.html`
+- Palette & Contrast Checker: `/palette/index.html`
+- Clamp Calculator: `/clamp/index.html`
 
 Choose the method that best suits your development environment. The tools will work with any static file server.
 
@@ -190,6 +211,23 @@ Choose the method that best suits your development environment. The tools will w
 3. Add layers and click one to edit it
 4. Copy the CSS, SCSS or Tailwind code
 
+### Border Radius Generator
+1. Open the Border Radius Generator tool
+2. Choose a preset, rounded corners or a blob
+3. Adjust the sliders
+4. Copy the CSS, SCSS or Tailwind code
+
+### Palette & Contrast Checker
+1. Open the Palette & Contrast Checker tool
+2. Pick a base color and a scheme
+3. Check the contrast of your text and background colors
+4. Copy the CSS, SCSS or Tailwind code
+
+### Clamp Calculator
+1. Open the Clamp Calculator tool
+2. Choose a property and its smallest and largest size
+3. Set the screen widths where scaling starts and stops
+4. Copy the CSS, SCSS or Tailwind code
 
 ## 🤝 Contributing
 

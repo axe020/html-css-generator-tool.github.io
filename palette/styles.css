@@ -1,0 +1,76 @@
+input[type="text"] {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 0.5rem;
+}
+
+.swatch {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 90px;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.contrast-title {
+    margin-top: 2rem;
+}
+
+.contrast {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+}
+
+.sample {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.large-text {
+    font-size: 24px;
+}
+
+.ratio {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+}
+
+.results {
+    list-style: none;
+}
+
+.results li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.results .material-icons {
+    font-size: 20px;
+}
+
+.pass .material-icons {
+    color: #2e7d32;
+}
+
+.fail .material-icons {
+    color: #c62828;
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Palette &amp; Contrast Checker</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../generator.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-button">
+                <span class="material-icons">arrow_back</span>
+                Back to Tools
+            </a>
+            <h1>CSS Palette &amp; Contrast Checker</h1>
+            <p class="subtitle">Build a color palette and check that your text is easy to read</p>
+            <button id="howToUse" class="help-button">
+                <span class="material-icons">help_outline</span>
+                How to Use
+            </button>
+        </header>
+
+        <div class="generator">
+            <div class="controls">
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">palette</span>
+                        Palette
+                    </h3>
+                    <div class="option">
+                        <label for="baseColor">Base color</label>
+                        <input type="color" id="baseColor" value="#6200ee">
+                    </div>
+                    <div class="control-item">
+                        <label for="scheme">Scheme</label>
+                        <select id="scheme">
+                            <option value="shades">Shades (50 to 900)</option>
+                            <option value="complementary">Complementary</option>
+                            <option value="analogous">Analogous</option>
+                            <option value="triadic">Triadic</option>
+                            <option value="tetradic">Tetradic</option>
+                        </select>
+                    </div>
+                    <div class="control-item">
+                        <label for="colorName">Name in the code</label>
+                        <input type="text" id="colorName" value="brand" maxlength="30">
+                    </div>
+                    <button id="randomColor" class="btn-secondary">
+                        <span class="material-icons">shuffle</span>
+                        Random Color
+                    </button>
+                </div>
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">contrast</span>
+                        Contrast Checker
+                    </h3>
+                    <div class="option">
+                        <label for="textColor">Text</label>
+                        <input type="color" id="textColor" value="#ffffff">
+                    </div>
+                    <div class="option">
+                        <label for="backgroundColor">Background</label>
+                        <input type="color" id="backgroundColor" value="#6200ee">
+                    </div>
+                    <button id="swapColors" class="btn-secondary">
+                        <span class="material-icons">swap_vert</span>
+                        Swap Colors
+                    </button>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h3>Palette</h3>
+                <div id="swatches" class="swatches"></div>
+                <h3 class="contrast-title">Contrast</h3>
+                <div class="contrast">
+                    <div id="sample" class="sample">
+                        <p class="large-text">Large text</p>
+                        <p>Normal text looks like this.</p>
+                    </div>
+                    <div role="status">
+                        <p id="ratio" class="ratio"></p>
+                        <ul id="results" class="results"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-section">
+                <div class="code-tabs">
+                    <button class="tab-button active" data-tab="css">
+                        <span class="material-icons">css</span>
+                        CSS
+                    </button>
+                    <button class="tab-button" data-tab="scss">
+                        <span class="material-icons">data_object</span>
+                        SCSS
+                    </button>
+                    <button class="tab-button" data-tab="tailwind">
+                        <span class="material-icons">code</span>
+                        Tailwind
+                    </button>
+                </div>
+                <div class="code-container">
+                    <div class="code-pane active" id="cssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="scssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="tailwindCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <button id="copyCode" class="copy-button">
+                        <span class="material-icons">content_copy</span>
+                        Copy Code
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <span class="material-icons">school</span>
+                    How to Use Palette &amp; Contrast Checker
+                </h2>
+                <button class="close-button" aria-label="Close">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <section>
+                    <h3>1. Pick a Base Color</h3>
+                    <p>Choose your main color, or try a random one.</p>
+                </section>
+                <section>
+                    <h3>2. Choose a Scheme</h3>
+                    <p>Shades gives lighter and darker versions of your color. The other schemes give colors that go well with it.</p>
+                </section>
+                <section>
+                    <h3>3. Check the Contrast</h3>
+                    <p>Choose a text and a background color. AA is the usual target for websites, and AAA is stricter.</p>
+                </section>
+                <section>
+                    <h3>4. Get the Code</h3>
+                    <p>Click a color to copy it, or copy the whole palette as CSS variables, SCSS variables or a Tailwind config.</p>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="snackbar"></div>
+    <script src="../css-tools.js"></script>
+    <script src="../generator.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

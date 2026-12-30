@@ -1,0 +1,25 @@
+.preview-container {
+    padding: 1rem;
+    background: var(--background);
+    text-align: center;
+    line-height: 1.2;
+}
+
+.preview-bar {
+    height: 60px;
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+.screen-width {
+    margin-top: 1rem;
+}
+
+#previewInfo {
+    font-weight: 500;
+}
+
+.note {
+    color: #b71c1c;
+    font-size: 0.9rem;
+}

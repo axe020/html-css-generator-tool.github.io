@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Clamp Calculator</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../generator.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-button">
+                <span class="material-icons">arrow_back</span>
+                Back to Tools
+            </a>
+            <h1>CSS Clamp Calculator</h1>
+            <p class="subtitle">Make text and spacing scale smoothly between small and large screens</p>
+            <button id="howToUse" class="help-button">
+                <span class="material-icons">help_outline</span>
+                How to Use
+            </button>
+        </header>
+
+        <div class="generator">
+            <div class="controls">
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">straighten</span>
+                        Property
+                    </h3>
+                    <select id="property" aria-label="Property">
+                        <option value="font-size">Font size</option>
+                        <option value="padding">Padding</option>
+                        <option value="margin">Margin</option>
+                        <option value="gap">Gap</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">format_size</span>
+                        Size
+                    </h3>
+                    <div class="slider">
+                        <label for="minSize">On small screens (px)</label>
+                        <input type="number" id="minSize" data-field="minSize" min="1" max="200">
+                        <input type="range" data-field="minSize" min="1" max="200" aria-label="On small screens">
+                    </div>
+                    <div class="slider">
+                        <label for="maxSize">On large screens (px)</label>
+                        <input type="number" id="maxSize" data-field="maxSize" min="1" max="200">
+                        <input type="range" data-field="maxSize" min="1" max="200" aria-label="On large screens">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">devices</span>
+                        Screen Width
+                    </h3>
+                    <div class="slider">
+                        <label for="minWidth">Smallest screen (px)</label>
+                        <input type="number" id="minWidth" data-field="minWidth" min="200" max="2560">
+                        <input type="range" data-field="minWidth" min="200" max="2560" aria-label="Smallest screen">
+                    </div>
+                    <div class="slider">
+                        <label for="maxWidth">Largest screen (px)</label>
+                        <input type="number" id="maxWidth" data-field="maxWidth" min="200" max="2560">
+                        <input type="range" data-field="maxWidth" min="200" max="2560" aria-label="Largest screen">
+                    </div>
+                </div>
+                <div class="control-group">
+                    <h3>
+                        <span class="material-icons">settings</span>
+                        Root
+                    </h3>
+                    <div class="slider">
+                        <label for="root">Root font size (px)</label>
+                        <input type="number" id="root" data-field="root" min="10" max="24">
+                        <input type="range" data-field="root" min="10" max="24" aria-label="Root font size">
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h3>Preview</h3>
+                <div class="preview-container">
+                    <p id="previewText">Text that fits every screen</p>
+                    <div id="previewBar" class="preview-bar"></div>
+                </div>
+                <div class="screen-width">
+                    <label for="screenWidth">Drag to try different screen widths</label>
+                    <input type="range" id="screenWidth" min="200" max="2560" value="800">
+                    <p id="previewInfo"></p>
+                    <p id="note" class="note" role="status"></p>
+                </div>
+            </div>
+
+            <div class="code-section">
+                <div class="code-tabs">
+                    <button class="tab-button active" data-tab="css">
+                        <span class="material-icons">css</span>
+                        CSS
+                    </button>
+                    <button class="tab-button" data-tab="scss">
+                        <span class="material-icons">data_object</span>
+                        SCSS
+                    </button>
+                    <button class="tab-button" data-tab="tailwind">
+                        <span class="material-icons">code</span>
+                        Tailwind
+                    </button>
+                </div>
+                <div class="code-container">
+                    <div class="code-pane active" id="cssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="scssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="tailwindCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <button id="copyCode" class="copy-button">
+                        <span class="material-icons">content_copy</span>
+                        Copy Code
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <span class="material-icons">school</span>
+                    How to Use Clamp Calculator
+                </h2>
+                <button class="close-button" aria-label="Close">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <section>
+                    <h3>1. Choose a Property</h3>
+                    <p>Pick what should scale: font size, padding, margin or gap.</p>
+                </section>
+                <section>
+                    <h3>2. Set the Sizes</h3>
+                    <p>Enter the size you want on the smallest screen and on the largest screen. It scales smoothly in between.</p>
+                </section>
+                <section>
+                    <h3>3. Set the Screens</h3>
+                    <p>Choose the screen widths where scaling starts and stops. Leave the root font size at 16px unless your site changes it.</p>
+                </section>
+                <section>
+                    <h3>4. Get the Code</h3>
+                    <p>Drag the screen width slider to check the result, then copy the CSS, SCSS or Tailwind code.</p>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="snackbar"></div>
+    <script src="../css-tools.js"></script>
+    <script src="../generator.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

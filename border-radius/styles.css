@@ -1,0 +1,8 @@
+.preview-container {
+    background: var(--background);
+}
+
+.preview-box {
+    height: 240px;
+    max-width: 100%;
+}

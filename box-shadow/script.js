@@ -11,16 +11,6 @@ const previewBox = document.getElementById('previewBox');
 const boxColor = document.getElementById('boxColor');
 const backgroundColor = document.getElementById('backgroundColor');
 const radius = document.getElementById('radius');
-const cssCode = document.querySelector('#cssCode code');
-const scssCode = document.querySelector('#scssCode code');
-const tailwindCode = document.querySelector('#tailwindCode code');
-const copyButton = document.getElementById('copyCode');
-const snackbar = document.getElementById('snackbar');
-const tabButtons = document.querySelectorAll('.tab-button');
-const codePanes = document.querySelectorAll('.code-pane');
-const modal = document.getElementById('modal');
-const howToUseButton = document.getElementById('howToUse');
-const closeButton = document.querySelector('.close-button');
 
 function createLayer(x, y, blur, spread, opacity, color = '#000000', inset = false) {
     return { x, y, blur, spread, opacity, color, inset };
@@ -42,9 +32,10 @@ const PRESETS = [
 ];
 
 // State
-let activeTab = 'css';
 let layers = [];
 let selected = 0;
+
+const showFields = bindFields(layerControls, () => layers[selected], updateShadow);
 
 // Initial setup
 PRESETS.forEach(preset => {
@@ -57,23 +48,6 @@ PRESETS.forEach(preset => {
 applyPreset(PRESETS[0]);
 
 // Event listeners
-layerControls.addEventListener('input', (e) => {
-    const field = e.target.dataset.field;
-    if (!field) return;
-    // An empty number field is left alone, so that it can be retyped
-    const value = parseInt(e.target.value);
-    if (Number.isNaN(value)) return;
-
-    layers[selected][field] = Math.min(Number(e.target.max), Math.max(Number(e.target.min), value));
-    showField(field, e.target);
-    updateShadow();
-});
-
-// Puts the value in use back into a number field that was left empty or out of range
-layerControls.addEventListener('change', (e) => {
-    if (e.target.dataset.field) showField(e.target.dataset.field);
-});
-
 colorInput.addEventListener('input', () => {
     layers[selected].color = colorInput.value;
     updateShadow();
@@ -113,47 +87,6 @@ layerList.addEventListener('click', (e) => {
 
 [boxColor, backgroundColor, radius].forEach(input => input.addEventListener('input', updatePreviewBox));
 
-// Tab switching
-tabButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        activeTab = button.dataset.tab;
-
-        tabButtons.forEach(btn => btn.classList.toggle('active', btn === button));
-        codePanes.forEach(pane => pane.classList.toggle('active', pane.id === `${activeTab}Code`));
-    });
-});
-
-// Copy code functionality
-copyButton.addEventListener('click', () => {
-    const codeToCopy = { css: cssCode, scss: scssCode, tailwind: tailwindCode }[activeTab].textContent;
-    navigator.clipboard.writeText(codeToCopy).then(() => {
-        showSnackbar(`${activeTab === 'tailwind' ? 'Tailwind' : activeTab.toUpperCase()} code copied to clipboard!`);
-    });
-});
-
-function showSnackbar(message) {
-    snackbar.textContent = message;
-    snackbar.className = 'show';
-    setTimeout(() => snackbar.className = '', 3000);
-}
-
-// Modal functionality
-function hideModal() {
-    modal.classList.remove('show');
-    document.body.style.overflow = '';
-}
-
-howToUseButton.addEventListener('click', () => {
-    modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
-});
-
-closeButton.addEventListener('click', hideModal);
-
-modal.addEventListener('click', (e) => {
-    if (e.target === modal) hideModal();
-});
-
 function applyPreset(preset) {
     layers = preset.layers.map(layer => ({ ...layer }));
     if (preset.surface) {
@@ -169,17 +102,10 @@ function selectLayer(index) {
     selected = index;
     const layer = layers[index];
     layerTitle.textContent = `Layer ${index + 1}`;
-    ['x', 'y', 'blur', 'spread', 'opacity'].forEach(field => showField(field));
+    showFields();
     colorInput.value = layer.color;
     insetInput.checked = layer.inset;
     renderLayers();
-}
-
-// Shows a value in its slider and number field, except in the number field being typed in
-function showField(field, source) {
-    layerControls.querySelectorAll(`[data-field="${field}"]`).forEach(input => {
-        if (input !== source) input.value = layers[selected][field];
-    });
 }
 
 function renderLayers() {
@@ -222,7 +148,9 @@ function updateShadow() {
     const tailwindValue = shadows.join(',').replace(/, /g, ',').replace(/ /g, '_');
 
     previewBox.style.boxShadow = shadows.join(', ');
-    cssCode.textContent = cssCodeText;
-    scssCode.textContent = cssToScss(cssCodeText);
-    tailwindCode.textContent = `<div class="shadow-[${tailwindValue}]"></div>`;
+    setCode({
+        css: cssCodeText,
+        scss: cssToScss(cssCodeText),
+        tailwind: `<div class="shadow-[${tailwindValue}]"></div>`
+    });
 }
