@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
     column-gap: ${gap}px;
     padding: ${gap}px;
     width: 100%;
-    max-width: ${columns * (parseInt(itemWidth) + gap)}px;
+    max-width: ${columns * (parseInt(itemWidth) + parseInt(gap))}px;
     margin: 0 auto;
 }
 
