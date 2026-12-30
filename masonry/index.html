@@ -36,11 +36,9 @@
                     Visual Masonry Builder
                 </h3>
                 <div class="builder-container">
-                    <div id="masonryBuilder" class="builder-grid">
-                        <div class="builder-overlay"></div>
-                    </div>
+                    <div id="masonryBuilder" class="board"></div>
                     <div class="builder-info">
-                        <span id="builderSize">Drag to add items</span>
+                        <span id="builderSize">Drag on the board to draw a box</span>
                     </div>
                 </div>
             </div>
@@ -66,25 +64,34 @@
                     </div>
                 </div>
                 <div class="control-group">
+                    <label for="rowHeight">
+                        <span class="material-icons">height</span>
+                        Row Height (px)
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="rowHeight" value="30" min="10" max="200">
+                        <div class="ripple-container"></div>
+                    </div>
+                </div>
+                <div class="control-group">
                     <label for="itemWidth">
                         <span class="material-icons">straighten</span>
                         Min Item Width (px)
                     </label>
                     <div class="input-wrapper">
-                        <input type="number" id="itemWidth" value="250" min="100" max="500" step="10">
+                        <input type="number" id="itemWidth" value="150" min="100" max="500" step="10">
                         <div class="ripple-container"></div>
                     </div>
                 </div>
-                <button id="generate" class="btn-primary">
-                    <span class="material-icons">refresh</span>
-                    Generate Masonry
+                <button id="clear" class="btn-primary">
+                    <span class="material-icons">delete_sweep</span>
+                    Clear Board
                 </button>
             </div>
         </div>
         
         <div class="grid-container elevation-1">
             <div id="masonry" class="masonry"></div>
-            <p id="columnNote" class="builder-info"></p>
         </div>
 
         <div class="code-output elevation-1">
@@ -137,21 +144,21 @@
                     <div class="step-number">1</div>
                     <div class="step-content">
                         <h3>Visual Masonry Builder</h3>
-                        <p>Click and drag in the builder area to add masonry items of different sizes. Items will automatically arrange in a masonry layout.</p>
+                        <p>Drag on the board to draw a box. It stays where you drew it, and the layout is created with the same position and size.</p>
                     </div>
                 </div>
                 <div class="instruction-step">
                     <div class="step-number">2</div>
                     <div class="step-content">
                         <h3>Customize Layout</h3>
-                        <p>Adjust the number of columns, gap size, and minimum item width to create your perfect masonry layout.</p>
+                        <p>Adjust the columns, gap and row height. On screens too narrow for the minimum item width, the layout switches to fewer columns.</p>
                     </div>
                 </div>
                 <div class="instruction-step">
                     <div class="step-number">3</div>
                     <div class="step-content">
                         <h3>Arrange Items</h3>
-                        <p>Drag and drop items to rearrange them. Items will maintain their size while fitting into the masonry layout.</p>
+                        <p>Drag a box on the board to move it, or click its close button to remove it. Boxes cannot overlap.</p>
                     </div>
                 </div>
                 <div class="instruction-step">

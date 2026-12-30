@@ -29,8 +29,8 @@ A collection of modern, interactive tools to help you generate CSS code for comm
 
 ### 3. Masonry Generator
 - Visual masonry layout builder
-- Dynamic item sizing and positioning
-- Responsive columns based on a minimum item width
+- Draw, move and remove boxes; the layout matches the board exactly
+- Fewer columns on small screens, based on a minimum item width
 - Customizable gaps and columns
 - Generated CSS code with browser support
 
@@ -145,8 +145,8 @@ Choose the method that best suits your development environment. The tools will w
 
 ### Masonry Generator
 1. Open the Masonry Generator tool
-2. Create your masonry layout visually
-3. Adjust columns and gaps as needed
+2. Drag on the board to draw boxes, and drag a box to move it
+3. Adjust columns, gap and row height as needed
 4. Copy the generated CSS code
 
 ### Flexbox Generator

@@ -253,96 +253,79 @@ button .material-icons {
     padding: 24px;
     border-radius: 16px;
     margin-bottom: 24px;
-    min-height: 400px;
     transition: var(--transition);
 }
 
-.masonry {
-    column-count: 4;
-    column-gap: 16px;
+.masonry, .board {
+    display: grid;
     width: 100%;
-    min-height: 360px;
-    background-color: var(--background);
-    border-radius: 4px;
-    padding: 16px;
-    margin: 0 auto;
 }
 
 .masonry-item {
-    background-color: var(--surface);
-    break-inside: avoid;
-    margin-bottom: 16px;
-    padding: 16px;
-    border-radius: 4px;
-    cursor: move;
-    user-select: none;
-    transition: var(--transition);
-    box-shadow: var(--elevation-1);
-}
-
-.masonry-item:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--elevation-2);
-}
-
-.masonry-item.dragging {
-    opacity: 0.7;
-    transform: scale(0.95);
-}
-
-.masonry-item img {
-    width: 100%;
-    height: auto;
-    border-radius: 4px;
-    margin-bottom: 12px;
-}
-
-.builder-grid {
-    width: 100%;
-    height: 200px;
-    background-color: var(--background);
-    background-image: 
-        linear-gradient(rgba(98, 0, 238, 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(98, 0, 238, 0.1) 1px, transparent 1px);
-    background-size: 20px 20px;
-    border-radius: 4px;
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
     overflow: hidden;
+    font-weight: 500;
+}
+
+.empty-preview {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.board {
+    position: relative;
     cursor: crosshair;
     touch-action: none;
-    border: 1px solid rgba(98, 0, 238, 0.2);
-    transition: all 0.3s ease;
+    user-select: none;
 }
 
-.builder-grid:hover {
-    background-image: 
-        linear-gradient(rgba(98, 0, 238, 0.15) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(98, 0, 238, 0.15) 1px, transparent 1px);
-    border-color: rgba(98, 0, 238, 0.3);
-}
-
-.builder-grid.active {
+.board-cell {
     background-color: rgba(98, 0, 238, 0.05);
-    background-image: 
-        linear-gradient(rgba(98, 0, 238, 0.2) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(98, 0, 238, 0.2) 1px, transparent 1px);
-    border-color: var(--primary);
-}
-
-.builder-overlay {
-    position: absolute;
-    background-color: rgba(98, 0, 238, 0.15);
-    border: 2px solid var(--primary);
     border-radius: 4px;
-    pointer-events: none;
-    transition: all 0.1s ease;
-    box-shadow: 0 0 0 4px rgba(98, 0, 238, 0.1);
-    opacity: 0;
 }
 
-.builder-grid.active .builder-overlay {
-    background-color: rgba(98, 0, 238, 0.2);
-    box-shadow: 0 0 0 8px rgba(98, 0, 238, 0.15);
+.board-box {
+    position: relative;
+    cursor: move;
+}
+
+.board-box.dragging {
+    opacity: 0.3;
+}
+
+.board-ghost {
+    z-index: 1;
+    opacity: 0.85;
+    outline: 2px solid var(--primary);
+    pointer-events: none;
+}
+
+.board-ghost.invalid {
+    outline-color: #d32f2f;
+    opacity: 0.5;
+}
+
+.remove-box {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    padding: 4px;
+    border-radius: 50%;
+    background: none;
+    color: var(--text);
+}
+
+.remove-box:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .ripple {

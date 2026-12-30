@@ -1,13 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const masonryContainer = document.getElementById('masonry');
-    const masonryBuilder = document.getElementById('masonryBuilder');
-    const builderOverlay = document.querySelector('.builder-overlay');
+    const board = document.getElementById('masonryBuilder');
+    const preview = document.getElementById('masonry');
     const builderSize = document.getElementById('builderSize');
     const columnsInput = document.getElementById('columns');
     const gapInput = document.getElementById('gap');
+    const rowHeightInput = document.getElementById('rowHeight');
     const itemWidthInput = document.getElementById('itemWidth');
-    const columnNote = document.getElementById('columnNote');
-    const generateButton = document.getElementById('generate');
+    const clearButton = document.getElementById('clear');
     const cssCodeElement = document.getElementById('cssCode');
     const htmlCodeElement = document.getElementById('htmlCode');
     const copyCodeButton = document.getElementById('copyCode');
@@ -17,19 +16,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeButtons = document.querySelectorAll('.close-modal');
     const tabButtons = document.querySelectorAll('.tab-button');
     const tabPanes = document.querySelectorAll('.tab-pane');
+
+    const HINT = 'Drag on the board to draw a box';
+    const MIN_ROWS = 10;
+    const SPARE_ROWS = 4;
     let currentTab = 'css';
 
-    let draggedItem = null;
-    let masonryItems = [];
-    let isDrawing = false;
-    let startX = 0;
-    let startY = 0;
+    // Each box is { col, row, w, h, hue }, measured in grid cells starting at 0
+    let boxes = [];
+    // The drag in progress: { box, moving, start, grab, moved, valid }
+    let drag = null;
 
     // Reads a number input, falling back when it is empty and keeping it in range
     function readNumber(input, fallback) {
         const value = parseInt(input.value);
         if (Number.isNaN(value)) return fallback;
         return Math.min(Number(input.max), Math.max(Number(input.min), value));
+    }
+
+    function readSettings() {
+        return {
+            columns: readNumber(columnsInput, 1),
+            gap: readNumber(gapInput, 0),
+            rowHeight: readNumber(rowHeightInput, 30),
+            itemWidth: readNumber(itemWidthInput, 150)
+        };
     }
 
     // Modal functionality
@@ -59,241 +70,222 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('hasVisitedMasonry', 'true');
     }
 
-    // Masonry Builder Event Listeners
-    masonryBuilder.addEventListener('pointerdown', startDrawing);
-    masonryBuilder.addEventListener('pointermove', updateSize);
-    document.addEventListener('pointerup', stopDrawing);
-    document.addEventListener('pointercancel', stopDrawing);
+    /* ---------- Board ---------- */
 
-    function startDrawing(e) {
-        isDrawing = true;
-        const rect = masonryBuilder.getBoundingClientRect();
-        startX = Math.floor((e.clientX - rect.left) / 20) * 20;
-        startY = Math.floor((e.clientY - rect.top) / 20) * 20;
-        
-        builderOverlay.style.left = `${startX}px`;
-        builderOverlay.style.top = `${startY}px`;
-        builderOverlay.style.width = '0';
-        builderOverlay.style.height = '0';
-        builderOverlay.style.opacity = '1';
-        
-        masonryBuilder.classList.add('active');
+    function overlaps(a, b) {
+        return a.col < b.col + b.w && b.col < a.col + a.w
+            && a.row < b.row + b.h && b.row < a.row + a.h;
     }
 
-    function updateSize(e) {
-        if (!isDrawing) return;
-
-        const rect = masonryBuilder.getBoundingClientRect();
-        const rawX = e.clientX - rect.left;
-        const rawY = e.clientY - rect.top;
-        
-        // Snap to grid
-        const currentX = Math.min(Math.max(0, Math.floor(rawX / 20) * 20), rect.width - 20);
-        const currentY = Math.min(Math.max(0, Math.floor(rawY / 20) * 20), rect.height - 20);
-
-        const width = Math.abs(currentX - startX) + 20;
-        const height = Math.abs(currentY - startY) + 20;
-
-        builderOverlay.style.left = `${Math.min(startX, currentX)}px`;
-        builderOverlay.style.top = `${Math.min(startY, currentY)}px`;
-        builderOverlay.style.width = `${width}px`;
-        builderOverlay.style.height = `${height}px`;
-
-        // Calculate grid cells
-        const gridCellsX = Math.ceil(width / 20);
-        const gridCellsY = Math.ceil(height / 20);
-        const totalCells = gridCellsX * gridCellsY;
-
-        // Calculate size ratio based on grid cells
-        const sizeRatio = Math.max(1, Math.round(Math.sqrt(totalCells)));
-        builderSize.textContent = `Creating item with size ratio: ${sizeRatio}x (${gridCellsX}x${gridCellsY} cells)`;
+    function isFree(box, ignored) {
+        return boxes.every(other => other === ignored || !overlaps(box, other));
     }
 
-    function stopDrawing() {
-        if (!isDrawing) return;
-        
-        isDrawing = false;
-        masonryBuilder.classList.remove('active');
-        
-        // Get the size of the drawn area to determine item size
-        const width = parseInt(builderOverlay.style.width);
-        const height = parseInt(builderOverlay.style.height);
-        
-        // Only create item if the drawn area is large enough (at least 2x2 grid cells)
-        if (width >= 40 && height >= 40) {
-            const gridCellsX = Math.ceil(width / 20);
-            const gridCellsY = Math.ceil(height / 20);
-            const totalCells = gridCellsX * gridCellsY;
-            const sizeRatio = Math.max(1, Math.round(Math.sqrt(totalCells)));
-            addMasonryItem(sizeRatio);
-            generateMasonry();
+    function boardRows() {
+        return Math.max(MIN_ROWS, ...boxes.map(box => box.row + box.h + SPARE_ROWS));
+    }
+
+    // Finds the grid cell under the pointer, staying inside the board
+    function cellAt(e) {
+        const { columns, gap, rowHeight } = readSettings();
+        const rect = board.getBoundingClientRect();
+        const columnStep = (rect.width + gap) / columns;
+        const clamp = (value, max) => Math.min(max, Math.max(0, Math.floor(value)));
+        return {
+            col: clamp((e.clientX - rect.left) / columnStep, columns - 1),
+            row: clamp((e.clientY - rect.top) / (rowHeight + gap), boardRows() - 1)
+        };
+    }
+
+    board.addEventListener('pointerdown', (e) => {
+        if (drag || e.button !== 0 || e.target.closest('.remove-box')) return;
+        const cell = cellAt(e);
+        const boxElement = e.target.closest('.board-box');
+        const moving = boxElement ? boxes[Number(boxElement.dataset.index)] : null;
+
+        drag = {
+            moving,
+            start: cell,
+            // Where the box was grabbed, so it does not jump to the pointer
+            grab: moving ? { col: cell.col - moving.col, row: cell.row - moving.row } : null,
+            box: moving ? { ...moving } : { ...cell, w: 1, h: 1, hue: Math.round(Math.random() * 360) },
+            x: e.clientX,
+            y: e.clientY,
+            moved: false,
+            valid: true
+        };
+        board.setPointerCapture(e.pointerId);
+    });
+
+    board.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        // Ignore tiny movements, so that a click does not create a box
+        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+        drag.moved = true;
+
+        const cell = cellAt(e);
+        const { box, start, grab } = drag;
+        if (drag.moving) {
+            box.col = Math.min(readSettings().columns - box.w, Math.max(0, cell.col - grab.col));
+            box.row = Math.max(0, cell.row - grab.row);
+        } else {
+            box.col = Math.min(start.col, cell.col);
+            box.row = Math.min(start.row, cell.row);
+            box.w = Math.abs(start.col - cell.col) + 1;
+            box.h = Math.abs(start.row - cell.row) + 1;
         }
-        
-        // Reset overlay
-        builderOverlay.style.width = '0';
-        builderOverlay.style.height = '0';
-        builderOverlay.style.opacity = '0';
-        builderSize.textContent = 'Drag to add items';
+        drag.valid = isFree(box, drag.moving);
+        builderSize.textContent = drag.valid
+            ? `${drag.moving ? 'Moving' : 'Drawing'} box: ${box.w} x ${box.h}`
+            : 'Boxes cannot overlap';
+        renderBoard();
+    });
+
+    board.addEventListener('pointerup', () => {
+        if (!drag) return;
+        const { box, moving, moved, valid } = drag;
+        drag = null;
+        if (moved && valid) {
+            if (moving) Object.assign(moving, box);
+            else boxes.push(box);
+        }
+        render();
+    });
+
+    board.addEventListener('pointercancel', () => {
+        drag = null;
+        render();
+    });
+
+    board.addEventListener('click', (e) => {
+        const button = e.target.closest('.remove-box');
+        if (!button) return;
+        boxes.splice(Number(button.closest('.board-box').dataset.index), 1);
+        render();
+    });
+
+    // Keeps every box on the board when the number of columns goes down
+    function fitBoxes() {
+        const { columns } = readSettings();
+        const placed = [];
+        [...boxes].sort((a, b) => a.row - b.row || a.col - b.col).forEach(box => {
+            box.w = Math.min(box.w, columns);
+            box.col = Math.min(box.col, columns - box.w);
+            while (placed.some(other => overlaps(box, other))) box.row++;
+            placed.push(box);
+        });
     }
 
-    function addMasonryItem(sizeRatio) {
+    /* ---------- Rendering ---------- */
+
+    // The board and the preview use the same grid, so a box looks the same in both
+    function applyGrid(element) {
+        const { columns, gap, rowHeight } = readSettings();
+        element.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+        element.style.gridAutoRows = `${rowHeight}px`;
+        element.style.gap = `${gap}px`;
+    }
+
+    function createItem(box, label, className) {
         const item = document.createElement('div');
-        item.className = 'masonry-item';
-        item.draggable = true;
-        item.dataset.index = masonryItems.length;
-        item.dataset.sizeRatio = sizeRatio;
-        
-        // Create random colored placeholder with size ratio
-        const hue = Math.random() * 360;
-        item.style.backgroundColor = `hsl(${hue}, 70%, 95%)`;
-        item.style.minHeight = `${100 * sizeRatio}px`;
-        
-        item.innerHTML = `
-            <div style="color: hsl(${hue}, 70%, 30%);">
-                <h3>Item ${masonryItems.length + 1}</h3>
-                <p>Size Ratio: ${sizeRatio}x</p>
-            </div>
-        `;
-
-        // Add drag and drop event listeners
-        item.addEventListener('dragstart', handleDragStart);
-        item.addEventListener('dragend', handleDragEnd);
-        item.addEventListener('dragover', handleDragOver);
-        item.addEventListener('drop', handleDrop);
-
-        masonryItems.push(item);
+        item.className = className;
+        item.textContent = label;
+        item.style.gridColumn = `${box.col + 1} / span ${box.w}`;
+        item.style.gridRow = `${box.row + 1} / span ${box.h}`;
+        item.style.backgroundColor = `hsl(${box.hue}, 70%, 85%)`;
+        return item;
     }
 
-    function handleDragStart(e) {
-        draggedItem = this;
-        this.classList.add('dragging');
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', this.dataset.index);
-    }
+    function renderBoard() {
+        const { columns } = readSettings();
+        const rows = boardRows();
+        applyGrid(board);
+        board.innerHTML = '';
 
-    function handleDragEnd(e) {
-        draggedItem.classList.remove('dragging');
-        masonryItems.forEach(item => {
-            item.classList.remove('drag-over');
+        // Empty cells that show where boxes snap to
+        for (let row = 0; row < rows; row++) {
+            for (let col = 0; col < columns; col++) {
+                const cell = document.createElement('div');
+                cell.className = 'board-cell';
+                cell.style.gridArea = `${row + 1} / ${col + 1}`;
+                board.appendChild(cell);
+            }
+        }
+
+        boxes.forEach((box, index) => {
+            const item = createItem(box, `Item ${index + 1}`, 'masonry-item board-box');
+            item.dataset.index = index;
+            if (drag && drag.moved && drag.moving === box) item.classList.add('dragging');
+
+            const removeButton = document.createElement('button');
+            removeButton.className = 'remove-box';
+            removeButton.setAttribute('aria-label', `Remove item ${index + 1}`);
+            removeButton.innerHTML = '<span class="material-icons">close</span>';
+            item.appendChild(removeButton);
+            board.appendChild(item);
         });
-        draggedItem = null;
-    }
 
-    function handleDragOver(e) {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        this.classList.add('drag-over');
-    }
-
-    function handleDrop(e) {
-        e.preventDefault();
-        this.classList.remove('drag-over');
-        
-        if (draggedItem && draggedItem !== this) {
-            const draggedIndex = parseInt(draggedItem.dataset.index);
-            const droppedIndex = parseInt(this.dataset.index);
-            
-            // Swap the items in the array
-            [masonryItems[draggedIndex], masonryItems[droppedIndex]] = 
-            [masonryItems[droppedIndex], masonryItems[draggedIndex]];
-            
-            // Update indices
-            masonryItems[draggedIndex].dataset.index = draggedIndex;
-            masonryItems[droppedIndex].dataset.index = droppedIndex;
-            
-            generateMasonry();
+        if (drag && drag.moved) {
+            const number = drag.moving ? boxes.indexOf(drag.moving) + 1 : boxes.length + 1;
+            const ghost = createItem(drag.box, `Item ${number}`, 'masonry-item board-ghost');
+            ghost.classList.toggle('invalid', !drag.valid);
+            board.appendChild(ghost);
         }
     }
 
-    function generateMasonry() {
-        const { columns, gap, itemWidth, maxWidth } = readSettings();
-
-        // Clear existing masonry
-        masonryContainer.innerHTML = '';
-
-        // Set masonry properties
-        masonryContainer.style.columnCount = columns;
-        masonryContainer.style.columnWidth = `${itemWidth}px`;
-        masonryContainer.style.columnGap = `${gap}px`;
-        masonryContainer.style.padding = `${gap}px`;
-        masonryContainer.style.maxWidth = `${maxWidth}px`;
-
-        // Add items to masonry
-        masonryItems.forEach(item => {
-            item.style.marginBottom = `${gap}px`;
-            masonryContainer.appendChild(item);
+    function render() {
+        renderBoard();
+        applyGrid(preview);
+        preview.innerHTML = '';
+        boxes.forEach((box, index) => {
+            preview.appendChild(createItem(box, `Item ${index + 1}`, 'masonry-item'));
         });
-
+        if (!boxes.length) {
+            preview.innerHTML = '<p class="empty-preview">Your layout will appear here</p>';
+        }
+        builderSize.textContent = boxes.length ? `${HINT}, or drag a box to move it` : HINT;
+        clearButton.disabled = !boxes.length;
         updateCode();
-        updateColumnNote();
-    }
-
-    function readSettings() {
-        const columns = readNumber(columnsInput, 1);
-        const gap = readNumber(gapInput, 0);
-        const itemWidth = readNumber(itemWidthInput, 250);
-        // Room for every column at its minimum width, the gaps between them and the padding
-        return { columns, gap, itemWidth, maxWidth: columns * itemWidth + (columns + 1) * gap };
-    }
-
-    // Explain why the preview has fewer columns than asked for
-    function updateColumnNote() {
-        const { columns, gap, itemWidth, maxWidth } = readSettings();
-        const fits = Math.max(1, Math.floor((masonryContainer.clientWidth - gap) / (itemWidth + gap)));
-        columnNote.textContent = fits < columns
-            ? `Showing up to ${fits} of ${columns} columns here: all ${columns} need a width of ${maxWidth}px.`
-            : '';
     }
 
     function updateCode() {
-        const { columns, gap, itemWidth, maxWidth } = readSettings();
+        const { columns, gap, rowHeight, itemWidth } = readSettings();
+        const breakpoint = columns * itemWidth + (columns - 1) * gap;
 
-        // Update CSS code
-        // column-width drops columns on screens too narrow for the minimum item width
-        const cssCode = `.masonry {
-    box-sizing: border-box;
-    column-count: ${columns};
-    column-width: ${itemWidth}px;
-    column-gap: ${gap}px;
-    padding: ${gap}px;
-    width: 100%;
-    max-width: ${maxWidth}px;
-    margin: 0 auto;
-}
+        const itemRules = boxes.map((box, index) => `.masonry-item:nth-child(${index + 1}) {
+    grid-column: ${box.col + 1} / span ${box.w};
+    grid-row: ${box.row + 1} / span ${box.h};
+    background-color: hsl(${box.hue}, 70%, 85%);
+}`);
 
-.masonry-item {
-    -webkit-column-break-inside: avoid;
-    page-break-inside: avoid;
-    break-inside: avoid;
-    margin-bottom: ${gap}px;
-    border-radius: 4px;
+        const cssCode = [`.masonry {
+    display: grid;
+    grid-template-columns: repeat(${columns}, minmax(0, 1fr));
+    grid-auto-rows: ${rowHeight}px;
+    gap: ${gap}px;
+}`, `.masonry-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: transform 0.3s ease;
-}
+}`, ...itemRules, `/* Small screens: fewer columns, items keep their height and fill the gaps */
+@media (max-width: ${breakpoint}px) {
+    .masonry {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, ${itemWidth}px), 1fr));
+        grid-auto-flow: dense;
+    }
 
-.masonry-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-}`;
+    .masonry .masonry-item {
+        grid-column: auto;
+        grid-row-start: auto;
+    }
+}`].join('\n\n');
 
-        // Update HTML code
-        const htmlItems = masonryItems.map((item, index) => {
-            const sizeRatio = item.dataset.sizeRatio;
-            return `    <div class="masonry-item" style="min-height: ${100 * sizeRatio}px">
-        <div>
-            <h3>Item ${index + 1}</h3>
-            <p>Size Ratio: ${sizeRatio}x</p>
-        </div>
-    </div>`;
-        });
-        
-        const htmlCode = `<div class="masonry">
-${htmlItems.join('\n')}
-</div>`;
+        const htmlItems = boxes.map((box, index) => `    <div class="masonry-item">Item ${index + 1}</div>\n`);
 
         cssCodeElement.textContent = cssCode;
-        htmlCodeElement.textContent = htmlCode;
+        htmlCodeElement.textContent = `<div class="masonry">\n${htmlItems.join('')}</div>`;
     }
 
     // Tab functionality
@@ -306,7 +298,7 @@ ${htmlItems.join('\n')}
 
     function switchTab(tab) {
         currentTab = tab;
-        
+
         // Update buttons
         tabButtons.forEach(button => {
             button.classList.toggle('active', button.dataset.tab === tab);
@@ -321,7 +313,7 @@ ${htmlItems.join('\n')}
     function copyToClipboard() {
         const codeElement = currentTab === 'css' ? cssCodeElement : htmlCodeElement;
         const code = codeElement.textContent;
-        
+
         navigator.clipboard.writeText(code).then(() => {
             showSnackbar();
         });
@@ -345,27 +337,34 @@ ${htmlItems.join('\n')}
         const button = event.currentTarget;
         const ripple = document.createElement('span');
         const rect = button.getBoundingClientRect();
-        
+
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
-        
+
         ripple.className = 'ripple';
         ripple.style.left = `${x}px`;
         ripple.style.top = `${y}px`;
-        
+
         button.appendChild(ripple);
-        
+
         ripple.addEventListener('animationend', () => {
             ripple.remove();
         });
     }
 
     // Event listeners
-    generateButton.addEventListener('click', generateMasonry);
-    [columnsInput, gapInput, itemWidthInput].forEach(input => input.addEventListener('input', generateMasonry));
-    window.addEventListener('resize', updateColumnNote);
+    clearButton.addEventListener('click', () => {
+        boxes = [];
+        render();
+    });
     copyCodeButton.addEventListener('click', copyToClipboard);
+    [gapInput, rowHeightInput, itemWidthInput].forEach(input => input.addEventListener('input', render));
+    columnsInput.addEventListener('input', () => {
+        // Wait for a number, so clearing the field to retype it does not squash the boxes
+        if (!columnsInput.value) return;
+        fitBoxes();
+        render();
+    });
 
-    // Initialize masonry
-    generateMasonry();
-}); 
+    render();
+});
