@@ -7,6 +7,7 @@ const colorStops = document.getElementById('colorStops');
 const addColorBtn = document.getElementById('addColor');
 const gradientPreview = document.getElementById('gradientPreview');
 const cssCode = document.querySelector('#cssCode code');
+const scssCode = document.querySelector('#scssCode code');
 const tailwindCode = document.querySelector('#tailwindCode code');
 const copyButton = document.getElementById('copyCode');
 const snackbar = document.getElementById('snackbar');
@@ -70,9 +71,9 @@ tabButtons.forEach(button => {
 
 // Copy code functionality
 copyButton.addEventListener('click', () => {
-    const codeToCopy = activeTab === 'css' ? cssCode.textContent : tailwindCode.textContent;
+    const codeToCopy = { css: cssCode, scss: scssCode, tailwind: tailwindCode }[activeTab].textContent;
     navigator.clipboard.writeText(codeToCopy).then(() => {
-        showSnackbar(`${activeTab === 'css' ? 'CSS' : 'Tailwind'} code copied to clipboard!`);
+        showSnackbar(`${activeTab === 'tailwind' ? 'Tailwind' : activeTab.toUpperCase()} code copied to clipboard!`);
     });
 });
 
@@ -154,5 +155,6 @@ function updateGradient() {
 
     gradientPreview.style.background = gradient;
     cssCode.textContent = cssCodeText;
+    scssCode.textContent = cssToScss(cssCodeText);
     tailwindCode.textContent = tailwindCodeText;
 } 

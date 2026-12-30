@@ -387,3 +387,10 @@ code {
     color: var(--primary);
     border-color: var(--primary);
 }
+
+@media (max-width: 768px) {
+    .copy-button {
+        position: static;
+        margin-top: 1rem;
+    }
+}

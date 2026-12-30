@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const stripedInput = document.getElementById('stripedInput');
     const responsiveInput = document.getElementById('responsiveInput');
     const cssCodeContent = document.getElementById('cssCodeContent');
+    const scssCodeContent = document.getElementById('scssCodeContent');
     const htmlCodeContent = document.getElementById('htmlCodeContent');
     const copyButton = document.getElementById('copyButton');
     const snackbar = document.getElementById('snackbar');
@@ -264,6 +265,7 @@ tbody tr:hover {
 
         // Update code displays
         cssCodeContent.textContent = cssCode;
+        scssCodeContent.textContent = cssToScss(cssCode);
         htmlCodeContent.textContent = htmlCode;
     }
 
@@ -289,7 +291,7 @@ tbody tr:hover {
     copyButton.addEventListener('click', () => {
         const activePane = document.querySelector('.tab-pane.active');
         const codeContent = activePane.querySelector('code').textContent;
-        const codeType = activePane.id === 'cssCode' ? 'CSS' : 'HTML';
+        const codeType = activePane.id.replace('Code', '').toUpperCase();
 
         navigator.clipboard.writeText(codeContent).then(() => {
             showSnackbar(`${codeType} code copied to clipboard!`);

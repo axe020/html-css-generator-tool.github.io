@@ -574,3 +574,11 @@ input[type="color"]:disabled {
     height: 18px;
     accent-color: var(--primary);
 }
+
+@media (max-width: 768px) {
+    .tab-button {
+        flex: 1;
+        justify-content: center;
+        padding: 1rem 0.5rem;
+    }
+}

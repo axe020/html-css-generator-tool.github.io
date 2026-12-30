@@ -10,6 +10,7 @@ const flexGrow = document.getElementById('flexGrow');
 const flexShrink = document.getElementById('flexShrink');
 const flexBasis = document.getElementById('flexBasis');
 const cssCode = document.querySelector('#cssCode code');
+const scssCode = document.querySelector('#scssCode code');
 const htmlCode = document.querySelector('#htmlCode code');
 const copyButton = document.getElementById('copyCode');
 const snackbar = document.getElementById('snackbar');
@@ -51,7 +52,7 @@ tabButtons.forEach(button => {
 
 // Copy code functionality
 copyButton.addEventListener('click', () => {
-    const codeToCopy = activeTab === 'css' ? cssCode.textContent : htmlCode.textContent;
+    const codeToCopy = { css: cssCode, scss: scssCode, html: htmlCode }[activeTab].textContent;
     navigator.clipboard.writeText(codeToCopy).then(() => {
         snackbar.textContent = `${activeTab.toUpperCase()} code copied to clipboard!`;
         snackbar.className = 'show';
@@ -159,5 +160,6 @@ ${Array(settings.count).fill(0).map((_, i) =>
 
     // Update code displays
     cssCode.textContent = cssContent;
+    scssCode.textContent = cssToScss(cssContent);
     htmlCode.textContent = htmlContent;
 }

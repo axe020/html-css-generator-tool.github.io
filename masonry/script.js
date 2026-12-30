@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const itemWidthInput = document.getElementById('itemWidth');
     const clearButton = document.getElementById('clear');
     const cssCodeElement = document.getElementById('cssCode');
+    const scssCodeElement = document.getElementById('scssCode');
     const htmlCodeElement = document.getElementById('htmlCode');
     const copyCodeButton = document.getElementById('copyCode');
     const snackbar = document.getElementById('snackbar');
@@ -285,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const htmlItems = boxes.map((box, index) => `    <div class="masonry-item">Item ${index + 1}</div>\n`);
 
         cssCodeElement.textContent = cssCode;
+        scssCodeElement.textContent = cssToScss(cssCode);
         htmlCodeElement.textContent = `<div class="masonry">\n${htmlItems.join('')}</div>`;
     }
 
@@ -311,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function copyToClipboard() {
-        const codeElement = currentTab === 'css' ? cssCodeElement : htmlCodeElement;
+        const codeElement = { css: cssCodeElement, scss: scssCodeElement, html: htmlCodeElement }[currentTab];
         const code = codeElement.textContent;
 
         navigator.clipboard.writeText(code).then(() => {

@@ -104,10 +104,14 @@
             <div class="code-section">
                 <div class="code-tabs">
                     <button class="tab-button active" data-tab="css">CSS</button>
+                    <button class="tab-button" data-tab="scss">SCSS</button>
                     <button class="tab-button" data-tab="html">HTML</button>
                 </div>
                 <div class="code-container">
                     <div class="code-pane active" id="cssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="scssCode">
                         <pre><code></code></pre>
                     </div>
                     <div class="code-pane" id="htmlCode">
@@ -154,7 +158,7 @@
                     <h3>Preview and Code</h3>
                     <ul>
                         <li>The preview section shows a live representation of your flexbox layout</li>
-                        <li>Switch between CSS and HTML tabs to view the generated code</li>
+                        <li>Switch between the CSS, SCSS and HTML tabs to view the generated code</li>
                         <li>Click the copy button to copy the code to your clipboard</li>
                     </ul>
                 </section>
@@ -163,6 +167,7 @@
     </div>
 
     <div id="snackbar">Code copied to clipboard!</div>
+    <script src="../css-tools.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('instructionsModal');
     const helpButton = document.getElementById('helpButton');
     const closeButtons = document.querySelectorAll('.close-modal');
+    const scssCodeElement = document.getElementById('scssCode');
     const htmlCodeElement = document.getElementById('htmlCode');
     const tabButtons = document.querySelectorAll('.tab-button');
     const tabPanes = document.querySelectorAll('.tab-pane');
@@ -328,6 +329,7 @@ ${htmlItems.join('\n')}
 </div>`;
 
         cssCodeElement.textContent = cssCode;
+        scssCodeElement.textContent = cssToScss(cssCode);
         htmlCodeElement.textContent = htmlCode;
     }
 
@@ -347,7 +349,7 @@ ${htmlItems.join('\n')}
     }
 
     function copyToClipboard() {
-        const codeElement = currentTab === 'css' ? cssCodeElement : htmlCodeElement;
+        const codeElement = { css: cssCodeElement, scss: scssCodeElement, html: htmlCodeElement }[currentTab];
         const code = codeElement.textContent;
         
         navigator.clipboard.writeText(code).then(() => {

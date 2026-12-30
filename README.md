@@ -75,7 +75,7 @@ A collection of modern, interactive tools to help you generate CSS code for comm
 
 - **Visual Builders**: Drag-and-drop interface for creating layouts
 - **Real-time Preview**: See your changes instantly
-- **Code Generation**: Get clean, optimized CSS and HTML code
+- **Code Generation**: Get clean, optimized CSS, SCSS and HTML code
 - **Modern UI**: Material Design inspired interface
 - **Responsive Design**: All tools work great on mobile and desktop
 - **No Dependencies**: Built with vanilla JavaScript - no frameworks required

@@ -131,6 +131,9 @@
                 <button class="tab-button active" data-tab="css">
                     <span class="material-icons">css</span> CSS
                 </button>
+                <button class="tab-button" data-tab="scss">
+                    <span class="material-icons">data_object</span> SCSS
+                </button>
                 <button class="tab-button" data-tab="html">
                     <span class="material-icons">html</span> HTML
                 </button>
@@ -138,6 +141,9 @@
             <div class="code-container">
                 <div class="tab-pane active" id="cssCode">
                     <pre><code id="cssCodeContent"></code></pre>
+                </div>
+                <div class="tab-pane" id="scssCode">
+                    <pre><code id="scssCodeContent"></code></pre>
                 </div>
                 <div class="tab-pane" id="htmlCode">
                     <pre><code id="htmlCodeContent"></code></pre>
@@ -155,7 +161,7 @@
                 <li>Use the visual builder by dragging to create your table size</li>
                 <li>Or manually adjust rows and columns using the input controls</li>
                 <li>Customize borders, padding, alignment and colors as needed</li>
-                <li>Switch between CSS and HTML tabs to view both code versions</li>
+                <li>Switch between the CSS, SCSS and HTML tabs to view the code</li>
                 <li>Click the copy button to copy the visible code</li>
             </ol>
             <button id="closeModal">Got it!</button>
@@ -164,6 +170,7 @@
 
     <div id="snackbar"></div>
     </div>
+    <script src="../css-tools.js"></script>
     <script src="script.js"></script>
 </body>
 </html> 

@@ -90,6 +90,10 @@
                         <span class="material-icons">css</span>
                         CSS
                     </button>
+                    <button class="tab-button" data-tab="scss">
+                        <span class="material-icons">data_object</span>
+                        SCSS
+                    </button>
                     <button class="tab-button" data-tab="tailwind">
                         <span class="material-icons">code</span>
                         Tailwind
@@ -97,6 +101,9 @@
                 </div>
                 <div class="code-container">
                     <div class="code-pane active" id="cssCode">
+                        <pre><code></code></pre>
+                    </div>
+                    <div class="code-pane" id="scssCode">
                         <pre><code></code></pre>
                     </div>
                     <div class="code-pane" id="tailwindCode">
@@ -137,13 +144,14 @@
                 </section>
                 <section>
                     <h3>4. Get the Code</h3>
-                    <p>Copy the generated CSS or Tailwind code to use in your project.</p>
+                    <p>Copy the generated CSS, SCSS or Tailwind code to use in your project.</p>
                 </section>
             </div>
         </div>
     </div>
 
     <div id="snackbar"></div>
+    <script src="../css-tools.js"></script>
     <script src="script.js"></script>
 </body>
 </html> 
