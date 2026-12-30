@@ -285,5 +285,24 @@
             </a>
         </div>
     </div>
+    <script>
+        // Hides the "New" badge of tools this visitor has already opened (saved by generator.js)
+        function hideOpenedBadges() {
+            document.querySelectorAll('.new-badge').forEach(badge => {
+                const tool = badge.closest('.tool-card').getAttribute('href').split('/')[0];
+                try {
+                    badge.hidden = localStorage.getItem(`opened:${tool}`) !== null;
+                } catch {
+                    // Storage is blocked in this browser, so the badge stays
+                }
+            });
+        }
+
+        hideOpenedBadges();
+        // The Back button can show a saved copy of this page, so check again
+        window.addEventListener('pageshow', hideOpenedBadges);
+        // Another tab may have opened a tool
+        window.addEventListener('storage', hideOpenedBadges);
+    </script>
 </body>
 </html> 

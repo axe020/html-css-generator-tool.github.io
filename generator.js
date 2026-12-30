@@ -55,6 +55,14 @@ function bindFields(container, getState, onChange) {
     return () => show();
 }
 
+// Remembers that this tool was opened, so the home page can hide its "New" badge
+try {
+    const tool = location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop();
+    localStorage.setItem(`opened:${tool}`, 'true');
+} catch {
+    // Storage is blocked in this browser, so the badge stays
+}
+
 // Code tabs
 const tabButtons = document.querySelectorAll('.tab-button');
 tabButtons.forEach(button => {
