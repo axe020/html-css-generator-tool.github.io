@@ -1,15 +1,3 @@
-:root {
-    --primary: #6200ee;
-    --primary-hover: #3700b3;
-    --surface: #ffffff;
-    --background: #f5f5f5;
-    --text: #1d1d1d;
-    --border: #e0e0e0;
-    --elevation-1: 0 2px 4px -1px rgba(0,0,0,0.2), 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12);
-    --elevation-2: 0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12);
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -55,7 +43,7 @@ h1 {
 .controls {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
     margin-bottom: 24px;
     transition: var(--transition);
 }
@@ -74,19 +62,20 @@ h1 {
 }
 
 h1 {
-    font-weight: 500;
+    font-weight: 600;
     color: var(--primary);
 }
 
 .icon-wrapper {
     width: 48px;
+    flex-shrink: 0;
     height: 48px;
     background: var(--primary);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+    box-shadow: 0 2px 4px rgba(98, 0, 238, 0.2);
 }
 
 .icon-wrapper .material-icons {
@@ -123,13 +112,13 @@ label .material-icons {
 .input-wrapper {
     position: relative;
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: 8px;
 }
 
 input[type="number"] {
     padding: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.23);
-    border-radius: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     width: 100px;
     font-size: 16px;
     transition: var(--transition);
@@ -158,11 +147,9 @@ input[type="number"]:hover {
 button {
     padding: 12px 24px;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -181,12 +168,12 @@ button {
 }
 
 .btn-secondary {
-    background-color: var(--secondary-color);
-    color: var(--text);
+    background-color: var(--primary);
+    color: white;
 }
 
 .btn-secondary:hover {
-    background-color: var(--secondary-hover);
+    background-color: var(--primary-hover);
 }
 
 button .material-icons {
@@ -196,7 +183,7 @@ button .material-icons {
 .grid-container {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
     margin-bottom: 24px;
     min-height: 400px;
     transition: var(--transition);
@@ -240,7 +227,7 @@ button .material-icons {
 .code-output {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
     transition: var(--transition);
 }
 
@@ -269,7 +256,7 @@ button .material-icons {
     background: none;
     border: none;
     padding: 8px 16px;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -307,13 +294,14 @@ button .material-icons {
 }
 
 pre {
-    background-color: var(--background);
+    background-color: var(--code-background);
     padding: 16px;
-    border-radius: 4px;
+    border-radius: 8px;
     overflow-x: auto;
     font-family: 'Roboto Mono', monospace;
     line-height: 1.5;
     margin: 0;
+    color: var(--code-text);
 }
 
 #snackbar {
@@ -416,6 +404,7 @@ pre {
     pointer-events: none;
     transition: all 0.1s ease;
     box-shadow: 0 0 0 4px rgba(98, 0, 238, 0.1);
+    opacity: 0;
 }
 
 .builder-grid.active .builder-overlay {
@@ -504,7 +493,7 @@ pre {
 
 .modal-content {
     background-color: var(--surface);
-    border-radius: 8px;
+    border-radius: 16px;
     width: 90%;
     max-width: 600px;
     max-height: 90vh;
@@ -519,7 +508,7 @@ pre {
 
 .modal-header {
     padding: 24px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -544,7 +533,7 @@ pre {
 
 .modal-footer {
     padding: 16px 24px;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-top: 1px solid var(--border);
     display: flex;
     justify-content: flex-end;
 }
@@ -586,7 +575,7 @@ pre {
 
 .step-content p {
     margin: 0;
-    color: rgba(0, 0, 0, 0.7);
+    color: var(--text-muted);
     line-height: 1.5;
 }
 
@@ -635,7 +624,7 @@ pre {
     background: none;
     border: 1px solid var(--border);
     border-radius: 8px;
-    color: #666;
+    color: var(--text-muted);
     cursor: pointer;
     font-family: inherit;
     font-size: 0.9rem;

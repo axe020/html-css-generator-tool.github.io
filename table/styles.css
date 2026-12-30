@@ -1,17 +1,3 @@
-:root {
-    --primary: #6200ee;
-    --primary-hover: #3700b3;
-    --secondary: #03dac6;
-    --secondary-hover: #018786;
-    --surface: #ffffff;
-    --background: #f5f5f5;
-    --text: #1d1d1d;
-    --border: #e0e0e0;
-    --elevation-1: 0 2px 4px -1px rgba(0,0,0,0.2), 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12);
-    --elevation-2: 0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12);
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -76,7 +62,7 @@ h1 {
 
 .header  h1 {
     margin-bottom: 0;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--primary);
 }
 
@@ -88,13 +74,14 @@ h1 {
 
 .icon-wrapper {
     width: 48px;
+    flex-shrink: 0;
     height: 48px;
     background: var(--primary);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+    box-shadow: 0 2px 4px rgba(98, 0, 238, 0.2);
 }
 
 .icon-wrapper .material-icons {
@@ -106,7 +93,7 @@ h1 {
 
 .subtitle {
     font-size: 1.1rem;
-    color: #666;
+    color: var(--text-muted);
 }
 
 .elevation-1 {
@@ -142,13 +129,13 @@ label .material-icons {
 .input-wrapper {
     position: relative;
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: 8px;
 }
 
 input[type="number"] {
     padding: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.23);
-    border-radius: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     width: 100px;
     font-size: 16px;
     transition: var(--transition);
@@ -167,9 +154,10 @@ input[type="number"]:hover {
 .controls {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
     margin-bottom: 24px;
     transition: var(--transition);
+    box-shadow: var(--elevation-1);
 }
 
 .grid-controls {
@@ -177,7 +165,7 @@ input[type="number"]:hover {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 1rem;
     margin-bottom: 2rem;
-    background: white;
+    background: var(--surface);
     padding: 1.5rem;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -195,8 +183,8 @@ label {
 
 input[type="number"] {
     padding: 0.5rem;
-    border: 2px solid #e0e0e0;
-    border-radius: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     font-size: 1rem;
     transition: border-color 0.3s;
 }
@@ -226,7 +214,7 @@ input[type="number"]:focus {
     position: relative;
     width: 100%;
     height: 300px;
-    background: white;
+    background: var(--surface);
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     cursor: crosshair;
@@ -236,23 +224,25 @@ input[type="number"]:focus {
 
 #builderOverlay {
     position: absolute;
-    background: rgba(33, 150, 243, 0.3);
+    background: rgba(98, 0, 238, 0.3);
     border: 2px solid var(--primary);
     transition: opacity 0.3s;
     pointer-events: none;
     z-index: 2;
+    opacity: 0;
 }
 
 .table-preview {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
     margin-bottom: 24px;
     min-height: 400px;
     transition: var(--transition);
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: var(--elevation-1);
 }
 
 .table-preview table {
@@ -274,7 +264,7 @@ input[type="number"]:focus {
     min-width: 60px;
     height: 40px;
     font-size: 0.9rem;
-    color: #666;
+    color: var(--text-muted);
     transition: all 0.3s;
 }
 
@@ -293,7 +283,7 @@ input[type="number"]:focus {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    color: #666;
+    color: var(--text-muted);
     font-size: 1.1rem;
     pointer-events: none;
     z-index: 0;
@@ -313,16 +303,16 @@ input[type="number"]:focus {
 }
 
 .code-section {
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--elevation-1);
     overflow: hidden;
 }
 
 .tab-buttons {
     display: flex;
-    background: #f5f5f5;
-    border-bottom: 1px solid #e0e0e0;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
 }
 
 .tab-button {
@@ -331,7 +321,7 @@ input[type="number"]:focus {
     background: none;
     cursor: pointer;
     font-size: 1rem;
-    color: #666;
+    color: var(--text-muted);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -370,15 +360,16 @@ input[type="number"]:focus {
 }
 
 pre {
-    background: #f8f9fa;
+    background: var(--code-background);
     padding: 1rem;
-    border-radius: 4px;
+    border-radius: 8px;
     overflow-x: auto;
 }
 
 code {
     font-family: 'Fira Code', monospace;
     font-size: 0.9rem;
+    color: var(--code-text);
 }
 
 .copy-button {
@@ -386,15 +377,16 @@ code {
     top: 1rem;
     right: 1rem;
     padding: 0.5rem;
-    background: #f8f9fa;
+    background: var(--primary);
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     transition: all 0.3s;
+    color: white;
 }
 
 .copy-button:hover {
-    background: #e9ecef;
+    background: var(--primary-hover);
 }
 
 .modal {
@@ -413,9 +405,9 @@ code {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background: white;
+    background: var(--surface);
     padding: 2rem;
-    border-radius: 8px;
+    border-radius: 16px;
     max-width: 500px;
     width: 90%;
 }
@@ -441,14 +433,14 @@ code {
     background: var(--primary);
     color: white;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     font-size: 1rem;
     transition: background 0.3s;
 }
 
 #closeModal:hover {
-    background: #3700b3;
+    background: var(--primary-hover);
 }
 
 #snackbar {
@@ -536,7 +528,7 @@ code {
     background: none;
     border: 1px solid var(--border);
     border-radius: 8px;
-    color: #666;
+    color: var(--text-muted);
     cursor: pointer;
     font-family: inherit;
     font-size: 0.9rem;

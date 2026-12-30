@@ -1,17 +1,3 @@
-:root {
-    --primary: #6200ee;
-    --primary-hover: #3700b3;
-    --secondary: #03dac6;
-    --secondary-hover: #018786;
-    --surface: #ffffff;
-    --background: #f5f5f5;
-    --text: #1d1d1d;
-    --border: #e0e0e0;
-    --elevation-1: 0 2px 4px -1px rgba(0,0,0,0.2), 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12);
-    --elevation-2: 0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12);
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -61,7 +47,7 @@ h1 {
 
 .subtitle {
     font-size: 1.1rem;
-    color: #666;
+    color: var(--text-muted);
 }
 
 .generator {
@@ -101,7 +87,7 @@ label {
     display: block;
     margin-bottom: 0.5rem;
     font-size: 0.9rem;
-    color: #666;
+    color: var(--text-muted);
 }
 
 select, input {
@@ -179,7 +165,7 @@ select:focus, input:focus {
     padding: 0.5rem 1rem;
     border: none;
     background: none;
-    color: #666;
+    color: var(--text-muted);
     cursor: pointer;
     font-family: inherit;
     font-size: 0.9rem;
@@ -193,7 +179,7 @@ select:focus, input:focus {
 }
 
 .code-container {
-    background: #1e1e1e;
+    background: var(--code-background);
     border-radius: 8px;
     overflow: hidden;
 }
@@ -213,7 +199,7 @@ pre {
 }
 
 code {
-    color: #fff;
+    color: var(--code-text);
     font-family: 'Consolas', monospace;
     font-size: 0.9rem;
     line-height: 1.5;
@@ -335,7 +321,7 @@ code {
 .close-button {
     background: none;
     border: none;
-    color: #666;
+    color: var(--text-muted);
     cursor: pointer;
     padding: 0.5rem;
     transition: var(--transition);
@@ -371,7 +357,7 @@ code {
 
 .modal-body li {
     margin-bottom: 0.5rem;
-    color: #666;
+    color: var(--text-muted);
 }
 
 .modal-body li strong {
@@ -389,7 +375,7 @@ code {
     background: none;
     border: 1px solid var(--border);
     border-radius: 8px;
-    color: #666;
+    color: var(--text-muted);
     cursor: pointer;
     font-family: inherit;
     font-size: 0.9rem;

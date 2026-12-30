@@ -1,17 +1,3 @@
-:root {
-    --primary: #6200ee;
-    --primary-hover: #3700b3;
-    --secondary: #03dac6;
-    --secondary-hover: #018786;
-    --surface: #ffffff;
-    --background: #f5f5f5;
-    --text: #1d1d1d;
-    --border: #e0e0e0;
-    --elevation-1: 0 2px 4px -1px rgba(0,0,0,0.2), 0 4px 5px 0 rgba(0,0,0,0.14), 0 1px 10px 0 rgba(0,0,0,0.12);
-    --elevation-2: 0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12);
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -48,7 +34,7 @@ h1 {
 
 .subtitle {
     font-size: 1.1rem;
-    color: #666;
+    color: var(--text-muted);
 }
 
 .back-button {
@@ -78,7 +64,7 @@ h1 {
     background: none;
     border: 1px solid var(--border);
     border-radius: 8px;
-    color: #666;
+    color: var(--text-muted);
     cursor: pointer;
     font-family: inherit;
     font-size: 0.9rem;
@@ -94,13 +80,14 @@ h1 {
 
 .icon-wrapper {
     width: 48px;
+    flex-shrink: 0;
     height: 48px;
     background: var(--primary);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 4px rgba(33, 150, 243, 0.2);
+    box-shadow: 0 2px 4px rgba(98, 0, 238, 0.2);
 }
 
 .icon-wrapper .material-icons {
@@ -121,7 +108,7 @@ h1 {
 .controls {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
     margin-bottom: 24px;
     transition: var(--transition);
 }
@@ -137,17 +124,17 @@ h1 {
 
 .header .btn-icon .material-icons {
     font-size: 32px;
-    color: var(--primary-color);
+    color: var(--primary);
 }
 
 h1 {
-    color: var(--on-surface);
-    font-weight: 500;
+    color: var(--text);
+    font-weight: 600;
 }
 
 .header h1 {
     margin-bottom: 0;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--primary);
 }
 
@@ -168,7 +155,7 @@ h1 {
 
 label {
     font-weight: 500;
-    color: var(--on-surface);
+    color: var(--text);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -176,19 +163,19 @@ label {
 
 label .material-icons {
     font-size: 20px;
-    color: var(--primary-color);
+    color: var(--primary);
 }
 
 .input-wrapper {
     position: relative;
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: 8px;
 }
 
 input[type="number"] {
     padding: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.23);
-    border-radius: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     width: 100px;
     font-size: 16px;
     transition: var(--transition);
@@ -196,12 +183,12 @@ input[type="number"] {
 }
 
 input[type="number"]:focus {
-    border-color: var(--primary-color);
+    border-color: var(--primary);
     outline: none;
 }
 
 input[type="number"]:hover {
-    border-color: var(--on-surface);
+    border-color: var(--text);
 }
 
 .ripple-container {
@@ -217,11 +204,9 @@ input[type="number"]:hover {
 button {
     padding: 12px 24px;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -231,7 +216,7 @@ button {
 }
 
 .btn-primary {
-    background-color: var(--primary-color);
+    background-color: var(--primary);
     color: white;
 }
 
@@ -240,19 +225,19 @@ button {
 }
 
 .btn-secondary {
-    background-color: var(--secondary-color);
-    color: var(--on-surface);
+    background-color: var(--primary);
+    color: white;
 }
 
 .btn-secondary:hover {
-    background-color: var(--secondary-hover);
+    background-color: var(--primary-hover);
 }
 
 .btn-icon {
     padding: 8px;
     border-radius: 50%;
     background: none;
-    color: var(--on-surface);
+    color: var(--text);
 }
 
 .btn-icon:hover {
@@ -266,7 +251,7 @@ button .material-icons {
 .grid-container {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
     margin-bottom: 24px;
     min-height: 400px;
     transition: var(--transition);
@@ -317,45 +302,46 @@ button .material-icons {
     height: 200px;
     background-color: var(--background);
     background-image: 
-        linear-gradient(rgba(255, 107, 107, 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 107, 107, 0.1) 1px, transparent 1px);
+        linear-gradient(rgba(98, 0, 238, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(98, 0, 238, 0.1) 1px, transparent 1px);
     background-size: 20px 20px;
     border-radius: 4px;
     position: relative;
     overflow: hidden;
     cursor: crosshair;
-    border: 1px solid rgba(255, 107, 107, 0.2);
+    border: 1px solid rgba(98, 0, 238, 0.2);
     transition: all 0.3s ease;
 }
 
 .builder-grid:hover {
     background-image: 
-        linear-gradient(rgba(255, 107, 107, 0.15) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 107, 107, 0.15) 1px, transparent 1px);
-    border-color: rgba(255, 107, 107, 0.3);
+        linear-gradient(rgba(98, 0, 238, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(98, 0, 238, 0.15) 1px, transparent 1px);
+    border-color: rgba(98, 0, 238, 0.3);
 }
 
 .builder-grid.active {
-    background-color: rgba(255, 107, 107, 0.05);
+    background-color: rgba(98, 0, 238, 0.05);
     background-image: 
-        linear-gradient(rgba(255, 107, 107, 0.2) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 107, 107, 0.2) 1px, transparent 1px);
-    border-color: var(--primary-color);
+        linear-gradient(rgba(98, 0, 238, 0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(98, 0, 238, 0.2) 1px, transparent 1px);
+    border-color: var(--primary);
 }
 
 .builder-overlay {
     position: absolute;
-    background-color: rgba(255, 107, 107, 0.15);
-    border: 2px solid var(--primary-color);
+    background-color: rgba(98, 0, 238, 0.15);
+    border: 2px solid var(--primary);
     border-radius: 4px;
     pointer-events: none;
     transition: all 0.1s ease;
-    box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+    box-shadow: 0 0 0 4px rgba(98, 0, 238, 0.1);
+    opacity: 0;
 }
 
 .builder-grid.active .builder-overlay {
-    background-color: rgba(255, 107, 107, 0.2);
-    box-shadow: 0 0 0 8px rgba(255, 107, 107, 0.15);
+    background-color: rgba(98, 0, 238, 0.2);
+    box-shadow: 0 0 0 8px rgba(98, 0, 238, 0.15);
 }
 
 .ripple {
@@ -377,14 +363,14 @@ button .material-icons {
     margin-top: 8px;
     text-align: center;
     font-size: 14px;
-    color: var(--on-surface);
+    color: var(--text);
     opacity: 0.7;
 }
 
 .code-output {
     background-color: var(--surface);
     padding: 24px;
-    border-radius: 8px;
+    border-radius: 16px;
 }
 
 .code-header {
@@ -400,7 +386,7 @@ button .material-icons {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--on-surface);
+    color: var(--text);
 }
 
 .code-tabs {
@@ -412,30 +398,30 @@ button .material-icons {
     background: none;
     border: none;
     padding: 8px 16px;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--on-surface);
+    color: var(--text);
     opacity: 0.7;
     transition: var(--transition);
 }
 
 .tab-button:hover {
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: rgba(98, 0, 238, 0.04);
     opacity: 0.9;
 }
 
 .tab-button.active {
-    background-color: var(--primary-color);
-    color: white;
+    background-color: rgba(98, 0, 238, 0.08);
+    color: var(--primary);
     opacity: 1;
 }
 
 .tab-content {
-    background-color: var(--background);
-    border-radius: 4px;
+    background-color: var(--code-background);
+    border-radius: 8px;
     overflow: hidden;
 }
 
@@ -454,6 +440,7 @@ pre {
     font-family: 'Roboto Mono', monospace;
     font-size: 14px;
     line-height: 1.5;
+    color: var(--code-text);
 }
 
 #snackbar {
@@ -489,7 +476,7 @@ pre {
     align-items: center;
     gap: 8px;
     margin-bottom: 16px;
-    color: var(--on-surface);
+    color: var(--text);
 }
 
 
@@ -502,7 +489,7 @@ pre {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--primary-color);
+    color: var(--primary);
     transition: var(--transition);
     margin-left: auto;
 }
@@ -538,7 +525,7 @@ pre {
 
 .modal-content {
     background-color: var(--surface);
-    border-radius: 8px;
+    border-radius: 16px;
     width: 90%;
     max-width: 600px;
     max-height: 90vh;
@@ -553,7 +540,7 @@ pre {
 
 .modal-header {
     padding: 24px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -573,7 +560,7 @@ pre {
 
 .modal-footer {
     padding: 16px 24px;
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    border-top: 1px solid var(--border);
     display: flex;
     justify-content: flex-end;
 }
@@ -591,7 +578,7 @@ pre {
 .step-number {
     width: 32px;
     height: 32px;
-    background-color: var(--primary-color);
+    background-color: var(--primary);
     color: white;
     border-radius: 50%;
     display: flex;
