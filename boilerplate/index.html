@@ -67,8 +67,8 @@
                 <h3>UI Libraries</h3>
                 <div class="checkbox-group">
                     <label>
-                        <input type="checkbox" name="ui" value="nextui">
-                        Next UI (v2.2.9)
+                        <input type="checkbox" name="ui" value="daisyui">
+                        daisyUI (v4.12.10)
                     </label>
                     <label>
                         <input type="checkbox" name="ui" value="master">
@@ -109,6 +109,14 @@
                     <label>
                         Author:
                         <input type="text" id="author" placeholder="Your Name">
+                    </label>
+                    <label>
+                        Viewport:
+                        <select id="viewport">
+                            <option value="width=device-width, initial-scale=1.0">Responsive</option>
+                            <option value="width=device-width, initial-scale=1.0, viewport-fit=cover">Responsive, full screen on notched phones</option>
+                            <option value="width=1024">Fixed desktop width (1024px)</option>
+                        </select>
                     </label>
                 </div>
             </div>

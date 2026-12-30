@@ -109,7 +109,7 @@ h1 {
     gap: 0.5rem;
 }
 
-.input-group input[type="text"] {
+.input-group input[type="text"], .input-group select {
     padding: 0.5rem;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -124,6 +124,8 @@ h1 {
 
 .code-header {
     display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
@@ -131,6 +133,7 @@ h1 {
 
 .button-group {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
 }
 

@@ -1,5 +1,4 @@
 // DOM Elements
-const cssInput = document.getElementById('cssInput');
 const outputCode = document.getElementById('outputCode');
 const copyButton = document.getElementById('copyCode');
 const downloadButton = document.getElementById('downloadCode');
@@ -15,11 +14,14 @@ const cdnUrls = {
         js: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'
     },
     tailwind: {
-        css: 'https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css'
+        // Tailwind 3 has no prebuilt stylesheet, only this script that must load in the head
+        headJs: 'https://cdn.tailwindcss.com/3.4.1'
     },
     foundation: {
         css: 'https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/css/foundation.min.css',
-        js: 'https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/js/foundation.min.js'
+        js: 'https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/js/foundation.min.js',
+        requires: 'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js',
+        init: '$(document).foundation();'
     },
     pure: {
         css: 'https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css'
@@ -30,13 +32,12 @@ const cdnUrls = {
     reset: {
         css: 'https://cdn.jsdelivr.net/npm/reset-css/reset.min.css'
     },
-    nextui: {
-        css: 'https://cdn.jsdelivr.net/npm/@nextui-org/theme@2.2.9/dist/theme.min.css',
-        js: 'https://cdn.jsdelivr.net/npm/@nextui-org/system@2.2.9/dist/system.min.js'
+    daisyui: {
+        css: 'https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css'
     },
     master: {
-        css: 'https://cdn.jsdelivr.net/npm/@master/normal.css@2.0.0/dist/normal.min.css',
-        js: 'https://cdn.jsdelivr.net/npm/@master/css@2.0.0/dist/master.min.js'
+        css: 'https://cdn.jsdelivr.net/npm/@master/normal.css@2.0.0/dist/index.css',
+        js: 'https://cdn.jsdelivr.net/npm/@master/css-runtime@2.0.0/dist/global.min.js'
     },
     fontawesome: {
         css: 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css'
@@ -47,7 +48,7 @@ const cdnUrls = {
 };
 
 // Event Listeners
-document.querySelectorAll('input').forEach(input => {
+document.querySelectorAll('input, select').forEach(input => {
     input.addEventListener('change', generateBoilerplate);
 });
 document.querySelectorAll('input[type="text"]').forEach(input => {
@@ -85,7 +86,7 @@ function generateBoilerplate() {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="${document.getElementById('viewport').value}">
     <title>${escapeHtml(title)}</title>`;
 
     // Add meta tags if provided
@@ -102,7 +103,9 @@ function generateBoilerplate() {
     // Add Open Graph meta tags
     if (socialOptions.includes('opengraph')) {
         html += `\n    <!-- Open Graph / Facebook -->`;
-        html += `\n    <meta property="og:type" content="website">`;
+        if (socialExtras.includes('type')) {
+            html += `\n    <meta property="og:type" content="website">`;
+        }
         html += `\n    <meta property="og:title" content="${escapeHtml(title)}">`;
         if (description) {
             html += `\n    <meta property="og:description" content="${escapeHtml(description)}">`;
@@ -154,6 +157,14 @@ function generateBoilerplate() {
         }
     });
 
+    // Add framework scripts that must load in the head
+    frameworks.forEach(framework => {
+        if (cdnUrls[framework]?.headJs) {
+            html += `\n    <!-- For development only: use the Tailwind CLI for production sites -->`;
+            html += `\n    <script src="${cdnUrls[framework].headJs}"></script>`;
+        }
+    });
+
     // Add UI Libraries CSS
     ui.forEach(lib => {
         if (cdnUrls[lib]?.css) {
@@ -182,8 +193,16 @@ function generateBoilerplate() {
 
     // Add Framework JavaScript
     frameworks.forEach(framework => {
-        if (cdnUrls[framework]?.js) {
-            html += `\n    <script src="${cdnUrls[framework].js}"${loadAttr}></script>`;
+        const library = cdnUrls[framework];
+        if (!library?.js) return;
+        // async scripts run in any order, so a library with a dependency uses defer instead
+        const attr = library.requires && loading === 'async' ? ' defer' : loadAttr;
+        if (library.requires) {
+            html += `\n    <script src="${library.requires}"${attr}></script>`;
+        }
+        html += `\n    <script src="${library.js}"${attr}></script>`;
+        if (library.init) {
+            html += `\n    <script>\n        document.addEventListener('DOMContentLoaded', () => ${library.init.replace(/;$/, '')});\n    </script>`;
         }
     });
 
@@ -213,7 +232,7 @@ function getSelectedValues(name) {
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;');
 }
 
 // Utility function to copy code to clipboard
@@ -257,7 +276,7 @@ function downloadBoilerplate() {
     }
     
     // Create a title for the file based on the page title or use default
-    const title = document.getElementById('pageTitle').value || 'index';
+    const title = document.getElementById('pageTitle').value.replace(/[\\/:*?"<>|]/g, '').trim() || 'index';
     
     // Create a Blob containing the HTML code
     const blob = new Blob([code], { type: 'text/html' });

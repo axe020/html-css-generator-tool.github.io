@@ -30,7 +30,7 @@ A collection of modern, interactive tools to help you generate CSS code for comm
 ### 3. Masonry Generator
 - Visual masonry layout builder
 - Dynamic item sizing and positioning
-- Responsive breakpoints
+- Responsive columns based on a minimum item width
 - Customizable gaps and columns
 - Generated CSS code with browser support
 
@@ -62,7 +62,7 @@ A collection of modern, interactive tools to help you generate CSS code for comm
 - Integration options for popular frameworks and libraries:
   - CSS Frameworks: Bootstrap, Tailwind CSS, Foundation, Pure.css
   - CSS Reset/Normalize: Normalize.css, Reset.css
-  - UI Libraries: Next UI, Master CSS
+  - UI Libraries: daisyUI, Master CSS
   - Icons: Font Awesome
   - Animations: Animate.css
 - Customizable meta tags and SEO options
