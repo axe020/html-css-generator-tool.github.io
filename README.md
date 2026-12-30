@@ -71,6 +71,13 @@ A collection of modern, interactive tools to help you generate CSS code for comm
 - Generated HTML with proper indentation
 - Copy-to-clipboard functionality
 
+### 8. Box Shadow Generator
+- Multiple shadow layers (add/remove/edit)
+- Position, blur, spread, color, opacity and inset controls
+- Presets: Soft, Floating, Layered, Hard, Glow, Inset and Neumorphic
+- Real-time preview with adjustable box and background
+- Generated CSS, SCSS and Tailwind code
+
 ## ✨ Features
 
 - **Visual Builders**: Drag-and-drop interface for creating layouts
@@ -126,6 +133,7 @@ cd css-generators
 - Gradient Generator: `/gradient/index.html`
 - CSS Converter: `/converter/index.html`
 - HTML5 Boilerplate Generator: `/boilerplate/index.html`
+- Box Shadow Generator: `/box-shadow/index.html`
 
 Choose the method that best suits your development environment. The tools will work with any static file server.
 
@@ -175,6 +183,12 @@ Choose the method that best suits your development environment. The tools will w
 3. Configure meta tags and viewport settings
 4. Choose script loading options
 5. Copy the generated HTML code
+
+### Box Shadow Generator
+1. Open the Box Shadow Generator tool
+2. Choose a preset, or adjust the first layer yourself
+3. Add layers and click one to edit it
+4. Copy the CSS, SCSS or Tailwind code
 
 
 ## 🤝 Contributing
