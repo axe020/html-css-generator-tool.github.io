@@ -45,10 +45,13 @@ colorStops.addEventListener('input', (e) => {
 });
 
 colorStops.addEventListener('click', (e) => {
-    if (e.target.closest('.remove-color') && colorStops.children.length > 2) {
-        e.target.closest('.color-stop').remove();
-        updateGradient();
+    if (!e.target.closest('.remove-color')) return;
+    if (colorStops.children.length <= 2) {
+        showSnackbar('A gradient needs at least two colors');
+        return;
     }
+    e.target.closest('.color-stop').remove();
+    updateGradient();
 });
 
 // Tab switching
@@ -69,11 +72,15 @@ tabButtons.forEach(button => {
 copyButton.addEventListener('click', () => {
     const codeToCopy = activeTab === 'css' ? cssCode.textContent : tailwindCode.textContent;
     navigator.clipboard.writeText(codeToCopy).then(() => {
-        snackbar.textContent = `${activeTab.toUpperCase()} code copied to clipboard!`;
-        snackbar.className = 'show';
-        setTimeout(() => snackbar.className = '', 3000);
+        showSnackbar(`${activeTab === 'css' ? 'CSS' : 'Tailwind'} code copied to clipboard!`);
     });
 });
+
+function showSnackbar(message) {
+    snackbar.textContent = message;
+    snackbar.className = 'show';
+    setTimeout(() => snackbar.className = '', 3000);
+}
 
 // Modal functionality
 howToUseButton.addEventListener('click', () => {
@@ -129,36 +136,22 @@ function getRandomColor() {
 
 function updateGradient() {
     const type = gradientType.value;
+    // Browsers need stops in order of position, whatever order they were added in
     const stops = Array.from(colorStops.children).map(stop => {
-        const color = stop.querySelector('input[type="color"]').value;
-        const position = stop.querySelector('input[type="number"]').value;
-        return `${color} ${position}%`;
-    });
-    
-    let gradient = '';
-    let cssCodeText = '';
-    let tailwindCodeText = '';
-    
-    switch (type) {
-        case 'linear':
-            gradient = `linear-gradient(${angle.value}deg, ${stops.join(', ')})`;
-            cssCodeText = `.gradient {\n    background: ${gradient};\n}`;
-            tailwindCodeText = `<div class="bg-gradient-to-r from-[${stops[0].split(' ')[0]}] to-[${stops[stops.length-1].split(' ')[0]}]"></div>`;
-            break;
-            
-        case 'radial':
-            gradient = `radial-gradient(circle, ${stops.join(', ')})`;
-            cssCodeText = `.gradient {\n    background: ${gradient};\n}`;
-            tailwindCodeText = `<div class="bg-gradient-radial from-[${stops[0].split(' ')[0]}] to-[${stops[stops.length-1].split(' ')[0]}]"></div>`;
-            break;
-            
-        case 'conic':
-            gradient = `conic-gradient(${stops.join(', ')})`;
-            cssCodeText = `.gradient {\n    background: ${gradient};\n}`;
-            tailwindCodeText = `<div class="bg-gradient-conic from-[${stops[0].split(' ')[0]}] to-[${stops[stops.length-1].split(' ')[0]}]"></div>`;
-            break;
-    }
-    
+        const position = parseFloat(stop.querySelector('input[type="number"]').value) || 0;
+        return {
+            color: stop.querySelector('input[type="color"]').value,
+            position: Math.min(100, Math.max(0, position))
+        };
+    }).sort((a, b) => a.position - b.position)
+        .map(stop => `${stop.color} ${stop.position}%`);
+
+    const shape = { linear: `${angle.value}deg, `, radial: 'circle, ', conic: '' }[type];
+    const gradient = `${type}-gradient(${shape}${stops.join(', ')})`;
+    const cssCodeText = `.gradient {\n    background: ${gradient};\n}`;
+    // An arbitrary value keeps the angle and every color stop, and works in Tailwind 3 and 4
+    const tailwindCodeText = `<div class="bg-[${gradient.replace(/, /g, ',').replace(/ /g, '_')}]"></div>`;
+
     gradientPreview.style.background = gradient;
     cssCode.textContent = cssCodeText;
     tailwindCode.textContent = tailwindCodeText;

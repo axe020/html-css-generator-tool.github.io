@@ -46,27 +46,27 @@
 
             <div class="grid-controls">
                 <div class="control-group">
-                    <label for="rows">
+                    <label for="rowsInput">
                         <span class="material-icons">table_rows</span>
                         Rows
                     </label>
                     <div class="input-wrapper">
-                        <input type="number" id="rowsInput" value="3" min="1" max="12">
+                        <input type="number" id="rowsInput" value="3" min="1" max="50">
                         <div class="ripple-container"></div>
                     </div>
                 </div>
                 <div class="control-group">
-                    <label for="columns">
+                    <label for="columnsInput">
                         <span class="material-icons">view_column</span>
                         Columns
                     </label>
                     <div class="input-wrapper">
-                        <input type="number" id="columnsInput" value="3" min="1" max="12">
+                        <input type="number" id="columnsInput" value="3" min="1" max="50">
                         <div class="ripple-container"></div>
                     </div>
                 </div>
                 <div class="control-group">
-                    <label for="gap">
+                    <label for="borderInput">
                         <span class="material-icons">border_outer</span>
                         Border Width (px)
                     </label>
@@ -77,7 +77,7 @@
                 </div>
 
                 <div class="control-group">
-                    <label for="gap">
+                    <label for="paddingInput">
                         <span class="material-icons">padding</span>
                         Cell Padding (px)
                     </label>
@@ -86,7 +86,41 @@
                         <div class="ripple-container"></div>
                     </div>
                 </div>
-            
+                <div class="control-group">
+                    <label for="alignInput">
+                        <span class="material-icons">format_align_left</span>
+                        Text Align
+                    </label>
+                    <select id="alignInput">
+                        <option value="left">Left</option>
+                        <option value="center">Center</option>
+                        <option value="right">Right</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="headerColorInput">
+                        <span class="material-icons">format_color_fill</span>
+                        Header Color
+                    </label>
+                    <input type="color" id="headerColorInput" value="#f8f9fa">
+                </div>
+                <div class="control-group">
+                    <label for="stripeColorInput">
+                        <span class="material-icons">table_rows</span>
+                        Row Color
+                    </label>
+                    <input type="color" id="stripeColorInput" value="#f8f9fa">
+                </div>
+                <div class="control-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="stripedInput" checked>
+                        Alternating rows
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="responsiveInput" checked>
+                        Responsive
+                    </label>
+                </div>
             </div>
         </div>
 
@@ -120,7 +154,7 @@
             <ol>
                 <li>Use the visual builder by dragging to create your table size</li>
                 <li>Or manually adjust rows and columns using the input controls</li>
-                <li>Customize border width and cell padding as needed</li>
+                <li>Customize borders, padding, alignment and colors as needed</li>
                 <li>Switch between CSS and HTML tabs to view both code versions</li>
                 <li>Click the copy button to copy the visible code</li>
             </ol>

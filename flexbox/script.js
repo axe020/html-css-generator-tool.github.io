@@ -77,17 +77,35 @@ modal.addEventListener('click', (e) => {
     }
 });
 
+// Reads a number input, falling back when it is empty and keeping it in range
+function readNumber(input, fallback) {
+    const value = parseFloat(input.value);
+    if (Number.isNaN(value)) return fallback;
+    return Math.min(Number(input.max), Math.max(Number(input.min), value));
+}
+
+function readSettings() {
+    const basis = flexBasis.value.trim();
+    return {
+        gap: readNumber(gap, 0),
+        count: Math.floor(readNumber(itemCount, 1)),
+        grow: readNumber(flexGrow, 0),
+        shrink: readNumber(flexShrink, 1),
+        basis: basis && CSS.supports('flex-basis', basis) ? basis : 'auto'
+    };
+}
+
 function generateFlexItems() {
     flexContainer.innerHTML = '';
-    const count = parseInt(itemCount.value);
+    const { count, grow, shrink, basis } = readSettings();
     
     for (let i = 1; i <= count; i++) {
         const item = document.createElement('div');
         item.className = 'flex-item';
         item.textContent = `Item ${i}`;
-        item.style.flexGrow = flexGrow.value;
-        item.style.flexShrink = flexShrink.value;
-        item.style.flexBasis = flexBasis.value;
+        item.style.flexGrow = grow;
+        item.style.flexShrink = shrink;
+        item.style.flexBasis = basis;
         flexContainer.appendChild(item);
     }
 }
@@ -98,7 +116,7 @@ function updateFlexbox() {
     flexContainer.style.justifyContent = justifyContent.value;
     flexContainer.style.alignItems = alignItems.value;
     flexContainer.style.flexWrap = flexWrap.value;
-    flexContainer.style.gap = `${gap.value}px`;
+    flexContainer.style.gap = `${readSettings().gap}px`;
 
     // Regenerate items with new flex properties
     generateFlexItems();
@@ -108,6 +126,8 @@ function updateFlexbox() {
 }
 
 function updateCode() {
+    const settings = readSettings();
+
     // Generate CSS code
     const cssContent = `.flex-container {
     display: flex;
@@ -115,13 +135,13 @@ function updateCode() {
     justify-content: ${justifyContent.value};
     align-items: ${alignItems.value};
     flex-wrap: ${flexWrap.value};
-    gap: ${gap.value}px;
+    gap: ${settings.gap}px;
 }
 
 .flex-item {
-    flex-grow: ${flexGrow.value};
-    flex-shrink: ${flexShrink.value};
-    flex-basis: ${flexBasis.value};
+    flex-grow: ${settings.grow};
+    flex-shrink: ${settings.shrink};
+    flex-basis: ${settings.basis};
     /* Additional styles for visualization */
     padding: 1rem;
     background-color: #6200ee;
@@ -132,7 +152,7 @@ function updateCode() {
 
     // Generate HTML code
     const htmlContent = `<div class="flex-container">
-    ${Array(parseInt(itemCount.value)).fill(0).map((_, i) => 
+${Array(settings.count).fill(0).map((_, i) => 
         `    <div class="flex-item">Item ${i + 1}</div>`
     ).join('\n')}
 </div>`;

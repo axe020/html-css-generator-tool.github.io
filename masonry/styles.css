@@ -265,7 +265,7 @@ button .material-icons {
     background-color: var(--background);
     border-radius: 4px;
     padding: 16px;
-    transition: var(--transition);
+    margin: 0 auto;
 }
 
 .masonry-item {
@@ -309,6 +309,7 @@ button .material-icons {
     position: relative;
     overflow: hidden;
     cursor: crosshair;
+    touch-action: none;
     border: 1px solid rgba(98, 0, 238, 0.2);
     transition: all 0.3s ease;
 }

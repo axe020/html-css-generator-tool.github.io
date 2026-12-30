@@ -377,6 +377,7 @@ pre {
     position: relative;
     overflow: hidden;
     cursor: crosshair;
+    touch-action: none;
     border: 1px solid rgba(98, 0, 238, 0.2);
     transition: all 0.3s ease;
 }
@@ -635,4 +636,15 @@ pre {
     background: var(--background);
     color: var(--primary);
     border-color: var(--primary);
-} 
+}
+
+.checkbox-label {
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+}

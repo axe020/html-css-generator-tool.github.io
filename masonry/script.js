@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const columnsInput = document.getElementById('columns');
     const gapInput = document.getElementById('gap');
     const itemWidthInput = document.getElementById('itemWidth');
+    const columnNote = document.getElementById('columnNote');
     const generateButton = document.getElementById('generate');
     const cssCodeElement = document.getElementById('cssCode');
     const htmlCodeElement = document.getElementById('htmlCode');
@@ -23,6 +24,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let isDrawing = false;
     let startX = 0;
     let startY = 0;
+
+    // Reads a number input, falling back when it is empty and keeping it in range
+    function readNumber(input, fallback) {
+        const value = parseInt(input.value);
+        if (Number.isNaN(value)) return fallback;
+        return Math.min(Number(input.max), Math.max(Number(input.min), value));
+    }
 
     // Modal functionality
     function showModal() {
@@ -52,9 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Masonry Builder Event Listeners
-    masonryBuilder.addEventListener('mousedown', startDrawing);
-    masonryBuilder.addEventListener('mousemove', updateSize);
-    document.addEventListener('mouseup', stopDrawing);
+    masonryBuilder.addEventListener('pointerdown', startDrawing);
+    masonryBuilder.addEventListener('pointermove', updateSize);
+    document.addEventListener('pointerup', stopDrawing);
+    document.addEventListener('pointercancel', stopDrawing);
 
     function startDrawing(e) {
         isDrawing = true;
@@ -180,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         this.classList.remove('drag-over');
         
-        if (draggedItem !== this) {
+        if (draggedItem && draggedItem !== this) {
             const draggedIndex = parseInt(draggedItem.dataset.index);
             const droppedIndex = parseInt(this.dataset.index);
             
@@ -197,41 +206,64 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function generateMasonry() {
-        const columns = parseInt(columnsInput.value);
-        const gap = parseInt(gapInput.value);
-        const itemWidth = parseInt(itemWidthInput.value);
+        const { columns, gap, itemWidth, maxWidth } = readSettings();
 
         // Clear existing masonry
         masonryContainer.innerHTML = '';
 
         // Set masonry properties
         masonryContainer.style.columnCount = columns;
+        masonryContainer.style.columnWidth = `${itemWidth}px`;
         masonryContainer.style.columnGap = `${gap}px`;
+        masonryContainer.style.padding = `${gap}px`;
+        masonryContainer.style.maxWidth = `${maxWidth}px`;
 
         // Add items to masonry
         masonryItems.forEach(item => {
+            item.style.marginBottom = `${gap}px`;
             masonryContainer.appendChild(item);
         });
 
         updateCode();
+        updateColumnNote();
+    }
+
+    function readSettings() {
+        const columns = readNumber(columnsInput, 1);
+        const gap = readNumber(gapInput, 0);
+        const itemWidth = readNumber(itemWidthInput, 250);
+        // Room for every column at its minimum width, the gaps between them and the padding
+        return { columns, gap, itemWidth, maxWidth: columns * itemWidth + (columns + 1) * gap };
+    }
+
+    // Explain why the preview has fewer columns than asked for
+    function updateColumnNote() {
+        const { columns, gap, itemWidth, maxWidth } = readSettings();
+        const fits = Math.max(1, Math.floor((masonryContainer.clientWidth - gap) / (itemWidth + gap)));
+        columnNote.textContent = fits < columns
+            ? `Showing up to ${fits} of ${columns} columns here: all ${columns} need a width of ${maxWidth}px.`
+            : '';
     }
 
     function updateCode() {
-        const columns = columnsInput.value;
-        const gap = gapInput.value;
-        const itemWidth = itemWidthInput.value;
+        const { columns, gap, itemWidth, maxWidth } = readSettings();
 
         // Update CSS code
+        // column-width drops columns on screens too narrow for the minimum item width
         const cssCode = `.masonry {
+    box-sizing: border-box;
     column-count: ${columns};
+    column-width: ${itemWidth}px;
     column-gap: ${gap}px;
     padding: ${gap}px;
     width: 100%;
-    max-width: ${columns * (parseInt(itemWidth) + parseInt(gap))}px;
+    max-width: ${maxWidth}px;
     margin: 0 auto;
 }
 
 .masonry-item {
+    -webkit-column-break-inside: avoid;
+    page-break-inside: avoid;
     break-inside: avoid;
     margin-bottom: ${gap}px;
     border-radius: 4px;
@@ -330,6 +362,8 @@ ${htmlItems.join('\n')}
 
     // Event listeners
     generateButton.addEventListener('click', generateMasonry);
+    [columnsInput, gapInput, itemWidthInput].forEach(input => input.addEventListener('input', generateMasonry));
+    window.addEventListener('resize', updateColumnNote);
     copyCodeButton.addEventListener('click', copyToClipboard);
 
     // Initialize masonry

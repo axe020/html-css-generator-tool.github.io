@@ -218,6 +218,7 @@ input[type="number"]:focus {
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     cursor: crosshair;
+    touch-action: none;
     overflow: hidden;
     padding: 20px;
 }
@@ -240,13 +241,13 @@ input[type="number"]:focus {
     min-height: 400px;
     transition: var(--transition);
     display: flex;
-    align-items: center;
-    justify-content: center;
+    overflow: auto;
     box-shadow: var(--elevation-1);
 }
 
 .table-preview table {
     border-collapse: collapse;
+    margin: auto;
     background: white;
     opacity: 0;
     transition: opacity 0.3s;
@@ -257,25 +258,23 @@ input[type="number"]:focus {
 }
 
 .table-preview td, .table-preview th {
-    border: 1px solid #ddd;
-    padding: 8px;
-    text-align: center;
+    border: var(--cell-border) solid #ddd;
+    padding: var(--cell-padding);
+    text-align: var(--cell-align);
     background: white;
     min-width: 60px;
-    height: 40px;
     font-size: 0.9rem;
     color: var(--text-muted);
-    transition: all 0.3s;
 }
 
 .table-preview th {
-    background: #f8f9fa;
+    background: var(--header-color);
     font-weight: bold;
-    color: #333;
+    color: var(--header-text);
 }
 
-.table-preview tr:nth-child(even) td {
-    background: #f8f9fa;
+.table-preview tbody tr:nth-child(even) td {
+    background: var(--stripe-color);
 }
 
 #builderSize {
@@ -539,4 +538,39 @@ code {
     background: var(--background);
     color: var(--primary);
     border-color: var(--primary);
-} 
+}
+
+select {
+    width: 100px;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    background: var(--surface);
+}
+
+input[type="color"] {
+    width: 100px;
+    height: 40px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: pointer;
+}
+
+input[type="color"]:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.checkbox-label {
+    margin-bottom: 0;
+    cursor: pointer;
+}
+
+.checkbox-label input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+}

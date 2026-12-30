@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rowsInput = document.getElementById('rows');
     const columnsInput = document.getElementById('columns');
     const gapInput = document.getElementById('gap');
+    const responsiveInput = document.getElementById('responsive');
     const generateButton = document.getElementById('generate');
     const cssCodeElement = document.getElementById('cssCode');
     const copyCodeButton = document.getElementById('copyCode');
@@ -23,6 +24,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let isDrawing = false;
     let startX = 0;
     let startY = 0;
+
+    // Reads a number input, falling back when it is empty and keeping it in range
+    function readNumber(input, fallback) {
+        const value = parseInt(input.value);
+        if (Number.isNaN(value)) return fallback;
+        return Math.min(Number(input.max), Math.max(Number(input.min), value));
+    }
 
     // Modal functionality
     function showModal() {
@@ -52,9 +60,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Grid Builder Event Listeners
-    gridBuilder.addEventListener('mousedown', startDrawing);
-    gridBuilder.addEventListener('mousemove', updateGrid);
-    document.addEventListener('mouseup', stopDrawing);
+    gridBuilder.addEventListener('pointerdown', startDrawing);
+    gridBuilder.addEventListener('pointermove', updateGrid);
+    document.addEventListener('pointerup', stopDrawing);
+    document.addEventListener('pointercancel', stopDrawing);
 
     function startDrawing(e) {
         isDrawing = true;
@@ -73,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Show overlay for new drawing
         setTimeout(() => {
-            builderOverlay.style.opacity = '1';
+            if (isDrawing) builderOverlay.style.opacity = '1';
         }, 50);
         
         gridBuilder.classList.add('active');
@@ -108,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rowsInput.value = Math.min(12, Math.max(1, gridCellsY));
         
         // Update size display
-        builderSize.textContent = `Creating grid: ${gridCellsY} x ${gridCellsX}`;
+        builderSize.textContent = `Creating grid: ${rowsInput.value} x ${columnsInput.value}`;
 
         // Generate grid preview
         generateGrid();
@@ -137,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // Keep the overlay visible but with reduced opacity
             builderOverlay.style.opacity = '0.3';
-            builderSize.textContent = `Grid: ${gridCellsY} x ${gridCellsX}`;
+            builderSize.textContent = `Grid: ${rowsInput.value} x ${columnsInput.value}`;
         } else {
             // Reset overlay only if the drawn area is too small
             builderOverlay.style.width = '0';
@@ -195,9 +204,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function generateGrid() {
-        const rows = parseInt(rowsInput.value);
-        const columns = parseInt(columnsInput.value);
-        const gap = parseInt(gapInput.value);
+        const rows = readNumber(rowsInput, 1);
+        const columns = readNumber(columnsInput, 1);
+        const gap = readNumber(gapInput, 0);
 
         // Clear existing grid
         gridContainer.innerHTML = '';
@@ -220,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gridItem.style.opacity = '0';
             gridItem.style.transform = 'scale(0.8)';
             gridItem.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-            gridItem.style.transitionDelay = `${i * 30}ms`;
+            gridItem.style.transitionDelay = `${Math.min(i * 30, 300)}ms`;
 
             // Add drag and drop event listeners
             gridItem.addEventListener('dragstart', handleDragStart);
@@ -266,33 +275,30 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         this.classList.remove('drag-over');
         
-        if (draggedItem !== this) {
-            const allItems = [...gridItems];
-            const draggedIndex = parseInt(draggedItem.dataset.index);
-            const droppedIndex = parseInt(this.dataset.index);
-
-            // Swap the positions with animation
-            const draggedContent = draggedItem.textContent;
-            const droppedContent = this.textContent;
+        if (draggedItem && draggedItem !== this) {
+            // Keep a reference, because dragend clears draggedItem before the timeout runs
+            const source = draggedItem;
+            const sourceContent = source.textContent;
+            const targetContent = this.textContent;
 
             // Add swap animation
             this.style.transform = 'scale(0.8)';
-            draggedItem.style.transform = 'scale(0.8)';
+            source.style.transform = 'scale(0.8)';
 
             setTimeout(() => {
-                draggedItem.textContent = droppedContent;
-                this.textContent = draggedContent;
+                source.textContent = targetContent;
+                this.textContent = sourceContent;
 
                 this.style.transform = 'scale(1)';
-                draggedItem.style.transform = 'scale(1)';
+                source.style.transform = 'scale(1)';
+                updateCode();
             }, 150);
         }
     }
-
     function updateCode() {
-        const rows = rowsInput.value;
-        const columns = columnsInput.value;
-        const gap = gapInput.value;
+        const rows = readNumber(rowsInput, 1);
+        const columns = readNumber(columnsInput, 1);
+        const gap = readNumber(gapInput, 0);
 
         // Update CSS code
         const cssCode = `.grid {
@@ -312,20 +318,32 @@ document.addEventListener('DOMContentLoaded', () => {
     justify-content: center;
     border: 1px solid #e0e0e0;
     border-radius: 4px;
-}`;
+}${responsiveInput.checked ? responsiveCode(columns) : ''}`;
 
-        // Update HTML code
-        const gridItems = [];
-        for (let i = 1; i <= rows * columns; i++) {
-            gridItems.push(`    <div class="grid-item">Item ${i}</div>`);
-        }
-        
+        // Update HTML code, in the order the items are shown
+        const htmlItems = gridItems.map(item => `    <div class="grid-item">${item.textContent}</div>`);
+
         const htmlCode = `<div class="grid">
-${gridItems.join('\n')}
+${htmlItems.join('\n')}
 </div>`;
 
         cssCodeElement.textContent = cssCode;
         htmlCodeElement.textContent = htmlCode;
+    }
+
+    // Fewer columns on tablets, and a single column on phones
+    function responsiveCode(columns) {
+        const breakpoint = (width, count) => `
+
+@media (max-width: ${width}px) {
+    .grid {
+        grid-template-rows: none;
+        grid-template-columns: repeat(${count}, 1fr);
+        height: auto;
+    }
+}`;
+        return (columns > 2 ? breakpoint(768, Math.ceil(columns / 2)) : '')
+            + (columns > 1 ? breakpoint(480, 1) : '');
     }
 
     function copyToClipboard() {
@@ -347,6 +365,8 @@ ${gridItems.join('\n')}
 
     // Event listeners
     generateButton.addEventListener('click', generateGrid);
+    [rowsInput, columnsInput, gapInput].forEach(input => input.addEventListener('input', generateGrid));
+    responsiveInput.addEventListener('change', updateCode);
     copyCodeButton.addEventListener('click', copyToClipboard);
 
     // Initialize grid

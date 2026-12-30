@@ -8,6 +8,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const columnsInput = document.getElementById('columnsInput');
     const borderInput = document.getElementById('borderInput');
     const paddingInput = document.getElementById('paddingInput');
+    const alignInput = document.getElementById('alignInput');
+    const headerColorInput = document.getElementById('headerColorInput');
+    const stripeColorInput = document.getElementById('stripeColorInput');
+    const stripedInput = document.getElementById('stripedInput');
+    const responsiveInput = document.getElementById('responsiveInput');
     const cssCodeContent = document.getElementById('cssCodeContent');
     const htmlCodeContent = document.getElementById('htmlCodeContent');
     const copyButton = document.getElementById('copyButton');
@@ -21,17 +26,25 @@ document.addEventListener('DOMContentLoaded', () => {
     let isDrawing = false;
     let startX, startY;
 
+    // Reads a number input, falling back when it is empty and keeping it in range
+    function readNumber(input, fallback) {
+        const value = parseInt(input.value);
+        if (Number.isNaN(value)) return fallback;
+        return Math.min(Number(input.max), Math.max(Number(input.min), value));
+    }
+
     // Event listeners for the builder
-    tableBuilder.addEventListener('mousedown', startDrawing);
-    tableBuilder.addEventListener('mousemove', updateGrid);
-    tableBuilder.addEventListener('mouseup', stopDrawing);
-    tableBuilder.addEventListener('mouseleave', stopDrawing);
+    tableBuilder.addEventListener('pointerdown', startDrawing);
+    tableBuilder.addEventListener('pointermove', updateGrid);
+    tableBuilder.addEventListener('pointerup', stopDrawing);
+    tableBuilder.addEventListener('pointerleave', stopDrawing);
+    tableBuilder.addEventListener('pointercancel', stopDrawing);
 
     // Event listeners for inputs
-    rowsInput.addEventListener('input', generateTable);
-    columnsInput.addEventListener('input', generateTable);
-    borderInput.addEventListener('input', generateTable);
-    paddingInput.addEventListener('input', generateTable);
+    [rowsInput, columnsInput, borderInput, paddingInput, alignInput, headerColorInput,
+        stripeColorInput, stripedInput, responsiveInput].forEach(input => {
+        input.addEventListener('input', generateTable);
+    });
 
     function createTablePreview(rows, cols) {
         let table = document.createElement('table');
@@ -69,12 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
         startX = Math.floor((e.clientX - rect.left) / 20) * 20;
         startY = Math.floor((e.clientY - rect.top) / 20) * 20;
         
-        // Clear any existing overlay and preview
+        // Clear any existing overlay
         builderOverlay.style.width = '0';
         builderOverlay.style.height = '0';
         builderOverlay.style.opacity = '0';
-        tablePreview.innerHTML = '';
-        tablePreview.classList.remove('active');
         
         // Set new starting position
         builderOverlay.style.left = `${startX}px`;
@@ -82,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Show overlay for new drawing
         setTimeout(() => {
-            builderOverlay.style.opacity = '1';
+            if (isDrawing) builderOverlay.style.opacity = '1';
         }, 50);
         
         tableBuilder.classList.add('active');
@@ -113,8 +124,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const tableCellsY = Math.ceil(height / 20);
 
         // Update input values (minimum 1, maximum 50)
-        const cols = Math.max(1, tableCellsX);
-        const rows = Math.max(1, tableCellsY);
+        const cols = Math.min(50, Math.max(1, tableCellsX));
+        const rows = Math.min(50, Math.max(1, tableCellsY));
         
         columnsInput.value = cols;
         rowsInput.value = rows;
@@ -122,17 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update size display
         builderSize.textContent = `Creating table: ${rows} x ${cols}`;
 
-        // Update preview
-        if (width >= 40 && height >= 40) {
-            tablePreview.innerHTML = '';
-            tablePreview.appendChild(createTablePreview(rows, cols));
-            tablePreview.classList.add('active');
-        } else {
-            tablePreview.innerHTML = '';
-            tablePreview.classList.remove('active');
-        }
-
-        // Generate table code
+        // Generate the preview and code
         generateTable();
     }
 
@@ -151,9 +152,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const tableCellsX = Math.ceil(width / 20);
             const tableCellsY = Math.ceil(height / 20);
             
-            // Update input values (minimum 1)
-            const cols = Math.max(1, tableCellsX);
-            const rows = Math.max(1, tableCellsY);
+            // Update input values (minimum 1, maximum 50)
+            const cols = Math.min(50, Math.max(1, tableCellsX));
+            const rows = Math.min(50, Math.max(1, tableCellsY));
             
             columnsInput.value = cols;
             rowsInput.value = rows;
@@ -165,29 +166,51 @@ document.addEventListener('DOMContentLoaded', () => {
             builderSize.textContent = `Table: ${rows} x ${cols}`;
             tablePreview.classList.add('active');
         } else {
-            // Reset overlay and preview if the drawn area is too small
+            // Reset overlay if the drawn area is too small
             builderOverlay.style.width = '0';
             builderOverlay.style.height = '0';
             builderOverlay.style.opacity = '0';
             builderSize.textContent = 'Drag to create table';
-            tablePreview.innerHTML = '';
-            tablePreview.classList.remove('active');
         }
     }
 
-    function generateTable() {
-        const rows = parseInt(rowsInput.value) || 1;
-        const columns = parseInt(columnsInput.value) || 1;
-        const borderWidth = parseInt(borderInput.value) || 1;
-        const cellPadding = parseInt(paddingInput.value) || 8;
+    // Picks dark or light text, whichever is easier to read on the given color
+    function readableText(hex) {
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+        return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? '#333' : '#fff';
+    }
 
-        // Update preview
+    function generateTable() {
+        const rows = readNumber(rowsInput, 1);
+        const columns = readNumber(columnsInput, 1);
+        const borderWidth = readNumber(borderInput, 0);
+        const cellPadding = readNumber(paddingInput, 0);
+        const align = alignInput.value;
+        const headerColor = headerColorInput.value;
+        const headerText = readableText(headerColor);
+        const stripeColor = stripeColorInput.value;
+        const striped = stripedInput.checked;
+        const responsive = responsiveInput.checked;
+        stripeColorInput.disabled = !striped;
+
+        // Update preview with the same styles as the generated CSS
+        tablePreview.style.setProperty('--cell-border', `${borderWidth}px`);
+        tablePreview.style.setProperty('--cell-padding', `${cellPadding}px`);
+        tablePreview.style.setProperty('--cell-align', align);
+        tablePreview.style.setProperty('--header-color', headerColor);
+        tablePreview.style.setProperty('--header-text', headerText);
+        tablePreview.style.setProperty('--stripe-color', striped ? stripeColor : 'white');
         tablePreview.innerHTML = '';
         tablePreview.appendChild(createTablePreview(rows, columns));
         tablePreview.classList.add('active');
 
         // Generate CSS code
-        const cssCode = `table {
+        const cssCode = `${responsive ? `.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+` : ''}table {
   border-collapse: collapse;
   width: 100%;
 }
@@ -195,22 +218,23 @@ document.addEventListener('DOMContentLoaded', () => {
 td {
   border: ${borderWidth}px solid #ddd;
   padding: ${cellPadding}px;
-  text-align: left;
+  text-align: ${align};
 }
 
 th {
   border: ${borderWidth}px solid #ddd;
   padding: ${cellPadding}px;
-  text-align: left;
-  background-color: #f8f9fa;
+  text-align: ${align};
+  background-color: ${headerColor};
+  color: ${headerText};
   font-weight: bold;
-}
+}${striped ? `
 
-tr:nth-child(even) {
-  background-color: #f8f9fa;
-}
+tbody tr:nth-child(even) {
+  background-color: ${stripeColor};
+}` : ''}
 
-tr:hover {
+tbody tr:hover {
   background-color: #f5f5f5;
 }`;
 
@@ -232,6 +256,11 @@ tr:hover {
             htmlCode += '    </tr>\n';
         }
         htmlCode += '  </tbody>\n</table>';
+
+        // A scrolling wrapper keeps wide tables usable on small screens
+        if (responsive) {
+            htmlCode = `<div class="table-wrapper">\n${htmlCode.replace(/^/gm, '  ')}\n</div>`;
+        }
 
         // Update code displays
         cssCodeContent.textContent = cssCode;
