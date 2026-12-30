@@ -21,11 +21,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const HINT = 'Drag on the board to draw a box';
     const MIN_ROWS = 10;
     const SPARE_ROWS = 4;
+    // Sides and corners a box can be resized from. The top right corner has the remove button.
+    const RESIZE_EDGES = ['n', 'e', 's', 'w', 'nw', 'sw', 'se'];
     let currentTab = 'css';
 
     // Each box is { col, row, w, h, hue }, measured in grid cells starting at 0
     let boxes = [];
-    // The drag in progress: { box, moving, start, grab, moved, valid }
+    // The drag in progress. "moving" is the existing box being moved or resized, if any
     let drag = null;
 
     // Reads a number input, falling back when it is empty and keeping it in range
@@ -103,9 +105,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const cell = cellAt(e);
         const boxElement = e.target.closest('.board-box');
         const moving = boxElement ? boxes[Number(boxElement.dataset.index)] : null;
+        const handle = e.target.closest('.resize-handle');
 
         drag = {
             moving,
+            // The edges being resized, such as 'e' or 'se'
+            edges: handle ? handle.dataset.edges : '',
             start: cell,
             // Where the box was grabbed, so it does not jump to the pointer
             grab: moving ? { col: cell.col - moving.col, row: cell.row - moving.row } : null,
@@ -115,6 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
             moved: false,
             valid: true
         };
+        board.style.cursor = getComputedStyle(e.target).cursor;
         board.setPointerCapture(e.pointerId);
     });
 
@@ -126,7 +132,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const cell = cellAt(e);
         const { box, start, grab } = drag;
-        if (drag.moving) {
+        if (drag.edges) {
+            resizeBox(box, drag.moving, drag.edges, cell);
+        } else if (drag.moving) {
             box.col = Math.min(readSettings().columns - box.w, Math.max(0, cell.col - grab.col));
             box.row = Math.max(0, cell.row - grab.row);
         } else {
@@ -137,13 +145,27 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         drag.valid = isFree(box, drag.moving);
         builderSize.textContent = drag.valid
-            ? `${drag.moving ? 'Moving' : 'Drawing'} box: ${box.w} x ${box.h}`
+            ? `${drag.edges ? 'Resizing' : drag.moving ? 'Moving' : 'Drawing'} box: ${box.w} x ${box.h}`
             : 'Boxes cannot overlap';
         renderBoard();
     });
 
+    // Moves the chosen edges to a cell and leaves the opposite edges where they are
+    function resizeBox(box, original, edges, cell) {
+        let left = original.col;
+        let top = original.row;
+        let right = left + original.w - 1;
+        let bottom = top + original.h - 1;
+        if (edges.includes('w')) left = Math.min(right, cell.col);
+        if (edges.includes('e')) right = Math.max(left, cell.col);
+        if (edges.includes('n')) top = Math.min(bottom, cell.row);
+        if (edges.includes('s')) bottom = Math.max(top, cell.row);
+        Object.assign(box, { col: left, row: top, w: right - left + 1, h: bottom - top + 1 });
+    }
+
     board.addEventListener('pointerup', () => {
         if (!drag) return;
+        board.style.cursor = '';
         const { box, moving, moved, valid } = drag;
         drag = null;
         if (moved && valid) {
@@ -154,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     board.addEventListener('pointercancel', () => {
+        board.style.cursor = '';
         drag = null;
         render();
     });
@@ -218,6 +241,13 @@ document.addEventListener('DOMContentLoaded', () => {
             item.dataset.index = index;
             if (drag && drag.moved && drag.moving === box) item.classList.add('dragging');
 
+            RESIZE_EDGES.forEach(edges => {
+                const handle = document.createElement('span');
+                handle.className = `resize-handle resize-${edges}`;
+                handle.dataset.edges = edges;
+                item.appendChild(handle);
+            });
+
             const removeButton = document.createElement('button');
             removeButton.className = 'remove-box';
             removeButton.setAttribute('aria-label', `Remove item ${index + 1}`);
@@ -244,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!boxes.length) {
             preview.innerHTML = '<p class="empty-preview">Your layout will appear here</p>';
         }
-        builderSize.textContent = boxes.length ? `${HINT}, or drag a box to move it` : HINT;
+        builderSize.textContent = boxes.length ? `${HINT}. Drag a box to move it, or its edges to resize it` : HINT;
         clearButton.disabled = !boxes.length;
         updateCode();
     }

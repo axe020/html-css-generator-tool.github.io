@@ -309,6 +309,65 @@ button .material-icons {
     opacity: 0.5;
 }
 
+.resize-handle {
+    position: absolute;
+}
+
+.resize-n, .resize-s {
+    left: 0;
+    right: 0;
+    height: 8px;
+    cursor: ns-resize;
+}
+
+.resize-e, .resize-w {
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    cursor: ew-resize;
+}
+
+.resize-nw, .resize-sw, .resize-se {
+    width: 16px;
+    height: 16px;
+}
+
+.resize-nw, .resize-se {
+    cursor: nwse-resize;
+}
+
+.resize-sw {
+    cursor: nesw-resize;
+}
+
+.resize-n, .resize-nw {
+    top: 0;
+}
+
+.resize-s, .resize-sw, .resize-se {
+    bottom: 0;
+}
+
+.resize-e, .resize-se {
+    right: 0;
+}
+
+.resize-w, .resize-nw, .resize-sw {
+    left: 0;
+}
+
+/* A visible grip, so it is clear that boxes can be resized */
+.resize-se::after {
+    content: '';
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid rgba(0, 0, 0, 0.4);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.4);
+}
+
 .remove-box {
     position: absolute;
     top: 2px;

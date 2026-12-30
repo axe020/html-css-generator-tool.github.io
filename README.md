@@ -29,7 +29,7 @@ A collection of modern, interactive tools to help you generate CSS code for comm
 
 ### 3. Masonry Generator
 - Visual masonry layout builder
-- Draw, move and remove boxes; the layout matches the board exactly
+- Draw, move, resize and remove boxes; the layout matches the board exactly
 - Fewer columns on small screens, based on a minimum item width
 - Customizable gaps and columns
 - Generated CSS code with browser support
